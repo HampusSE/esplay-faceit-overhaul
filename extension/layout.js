@@ -281,8 +281,12 @@
     mark(feed,'feed');
     const stories = $('a[href^="/news/"]',feed)?.parentElement;
     if (stories?.classList.contains('grid')) mark(stories,'stories');
-    const gather = $('a[href^="/g/"]',feed)?.closest('table')?.parentElement?.parentElement ||
-      all('h3',feed).find(n=>/^gathers?$/i.test(clean(n)))?.closest('.border');
+    const gather = all('h3',feed).find(n=>/^gathers?$/i.test(clean(n)))?.closest('.border') ||
+      $('a[href^="/g/"]',feed)?.closest('table')?.parentElement?.parentElement;
+    for (const n of marked) if(n.dataset.foRole==='gathers' && n!==gather){
+      delete n.dataset.foRole;
+      marked.delete(n);
+    }
     mark(gather,'gathers');
     if (!home?.isConnected) { dashboardKey=''; buildDashboard(hero); }
     const info = $('.fo-info',home);
@@ -346,8 +350,8 @@
     mark(events,'events');
     mark(toolbar,'toolbar');
     mark($('.transition-all:has(> button), .transition-all:has(input)',toolbar),'search');
-    mark($(':scope > [class*="3A35FB"]',toolbar),'promo');
-    mark($(':scope > .flex:has([class*="h-[37px]"])',toolbar),'party');
+    mark($(':scope > [class*="3A35FB" i],:scope > :is(div,button,a):has(.tradeit-logo-only),:scope > a[href="/premium"] + :is(div,button,a):has(img):not(:has(a))',toolbar),'promo');
+    mark($(':scope > .flex:has(> div a[href^="/u/"])',toolbar),'party');
     const signed = !$('.button-steam',toolbar);
     const avatar = toolbar.lastElementChild;
     if (signed && avatar?.matches('button,[aria-haspopup="menu"],[data-state]')) mark(avatar,'account');

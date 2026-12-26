@@ -128,3 +128,13 @@ html[data-fo-shell]{--topbar-height:0px;--fo-width:224px;--fo-edge:calc(var(--fo
 [data-fo-drawer=events] #fo-close{left:calc(var(--fo-edge) + 78px)}
 :is([data-fo-drawer=events],[data-fo-drawer=friends]) #fo-close{display:grid}
 #fo-close:hover svg{color:white}
+/* Keep the account row independent of the widths of seasonal partner artwork. */
+[data-fo-shell] .root-topbar [data-fo-role=toolbar]>:is([data-fo-role=promo],[href="/premium"] + .cursor-pointer){
+ position:fixed!important;top:auto!important;bottom:37px!important;left:160px!important;right:auto!important;
+ width:52px!important;max-width:52px;height:34px!important;overflow:hidden;padding:3px;display:flex;justify-content:center;align-items:center}
+[data-fo-shell] [data-fo-role=promo] img{max-width:100%;object-fit:contain}
+[data-fo-shell] [data-fo-role=party]>div{padding-inline:6px;max-width:100%}
+[data-fo-shell] [data-fo-role=party]>div:not(:has(a~a))>svg{display:none}
+[data-fo-shell] [data-fo-role=party]>div:not(:has(a~a))>a{margin-left:0}
+[data-fo-shell] [data-fo-role=party]:has(a~a){position:fixed;left:13px;top:58px;max-width:calc(var(--fo-width) - 18px);z-index:40}
+[data-fo-shell] body:has([data-fo-role=party] a~a) #fo-sidebar{padding-top:100px}

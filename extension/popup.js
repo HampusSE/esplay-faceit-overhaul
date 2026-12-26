@@ -1,6 +1,8 @@
 const {origin, send, el, translator, defaults} = Overtime;
 const $=s=>document.querySelector(s), main=$('main'),nav=$('nav'),statusBox=$('#status');
 let prefs,t,page=0;
+const version = chrome.runtime.getManifest().version;
+$('#version').textContent='v'+version;
 function notify(s=''){statusBox.textContent=s}
 async function save(key,value) {
   prefs[key]=value;
@@ -75,7 +77,7 @@ function layout(){
   main.append(el('h3','',t(30)),palette,el('h3','',t(11)));
   toggle('gifs',12);toggle('steam',34);toggle('notices',15);
   const details=el('details');
-  details.append(el('summary','',t(39)+' · 1.0.0'),el('p','',[t(1),t(2),t(9),t(10),t(13),t(12)].join(' · ')));
+  details.append(el('summary','',t(39)+' · '+version),el('p','',[t(1),t(3),t(8),t(13)].join(' · ')));
   if(prefs.gifLinks.length) details.append(btn(t(73)+' GIFs',async()=>{await save('gifLinks',[]);render()}));
   main.append(details);
   const link=el('a','','Esplay ↗');link.href='https://esplay.com/';link.target='_blank';link.rel='noreferrer';

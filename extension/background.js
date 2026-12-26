@@ -23,7 +23,9 @@ async function handle(msg,sender) {
       const p=results.payload?.find(x=>x.games?.cs2?.game_id===msg.id);
       if(!p) return null;
       const game=p.games.cs2;
-      return {nickname:p.nickname,level:game.skill_level,elo:game.faceit_elo,region:game.region};
+      const level=Number(game.skill_level),elo=Number(game.faceit_elo);
+      if(!p.nickname || !Number.isInteger(level) || level<1 || level>10 || !Number.isFinite(elo) || elo<=0)return null;
+      return {nickname:p.nickname,level,elo,region:game.region};
     });
   }
   if (msg.type==='styles') return cached('styles',()=>request(origin+'/styles'));

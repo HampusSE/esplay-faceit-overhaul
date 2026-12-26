@@ -35,6 +35,16 @@ python package.py
 
 The tests cover form, encounters, per-map calculations, reactions, authentication failures and the community handlers against temporary SQLite data. Packaging creates a versioned ZIP beside this repository, with the manifest at its root. Only files under `extension/` are packaged. The bundled Inter typeface includes its license in `extension/assets/Inter-OFL.txt`. Store media and the listing text live under `store/`.
 
+The optional browser check uses a fresh temporary profile and the live public website. Run it from the repository root with Playwright available. Set `CHROMIUM_PATH` to an existing Playwright Chromium executable to use that installation.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/browser.cjs
+```
+
+The check navigates to the matchmaking page without entering the queue. It tests a public completed match in both layouts and inserts a GIF into a local test field. It does not use a personal browser profile.
+
 ## Service
 
 The [Worker](https://overtime-esplay.seeberghampus.workers.dev/) serves the [privacy policy](https://overtime-esplay.seeberghampus.workers.dev/privacy), reaction images, shared styles and suggestions. It uses a dedicated EU D1 database. Game data is requested directly from Esplay and FACEIT by the browser. The service checks a public profile only during community verification. Keep access keys and deployment credentials outside the repository.
