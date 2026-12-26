@@ -1,0 +1,44 @@
+importScripts('common.js');
+const {origin} = Overtime;
+const memo = new Map();
+async function request(url, options={}) {
+  const response = await fetch(url,{...options, credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error || 'Request failed');
+  return data;
+}
+async function cached(key,load) {
+  const hit = memo.get(key);
+  if (hit && hit.expires > Date.now()) return hit.value;
+  if (memo.size>350) memo.clear();
+  const value = load().catch(e=>{ memo.delete(key);throw e; });
+  memo.set(key,{value,expires:Date.now()+300000});
+  return value;
+}
+async function handle(msg,sender) {
+  if (sender.id !== chrome.runtime.id) throw Error('Unknown source');
+  if (msg.type==='faceit' && /^7656\d{13}$/.test(msg.id)) {
+    return cached(msg.id,async()=>{
+      const results=await request('https://www.faceit.com/api/users/v1/users?game=cs2&gameId='+msg.id);
+      const p=results.payload?.find(x=>x.games?.cs2?.game_id===msg.id);
+      if(!p) return null;
+      const game=p.games.cs2;
+      return {nickname:p.nickname,level:game.skill_level,elo:game.faceit_elo,region:game.region};
+    });
+  }
+  if (msg.type==='styles') return cached('styles',()=>request(origin+'/styles'));
+  if (!sender.url?.startsWith(chrome.runtime.getURL(''))) throw Error('Open the extension settings.');
+  if (msg.type==='read' && /^\/(board|replies\/\d+)$/.test(msg.route)) return request(origin+msg.route);
+  if (msg.type==='write' && ['/me','/remove','/style','/vote','/idea','/reply'].includes(msg.route)) {
+    const token=msg.token || (await chrome.storage.local.get('session')).session;
+    if(!token || !/^[a-f0-9-]{72}$/.test(token)) throw Error('Connect Steam first.');
+    const data=await request(origin+msg.route,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(msg.body||{})});
+    if (msg.route==='/style'||msg.route==='/remove') memo.delete('styles');
+    return data;
+  }
+  throw Error('Unknown operation');
+}
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  handle(msg,sender).then(value=>reply({value}),error=>reply({error:error.message}));
+  return true;
+});

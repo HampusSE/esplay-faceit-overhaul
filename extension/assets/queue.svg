@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+<defs>
+<linearGradient id="chrome" x2=".95" y2=".6">
+<stop stop-color="#b9b9b9"/><stop offset=".08" stop-color="#48494c"/><stop offset=".21" stop-color="#191a1e"/><stop offset=".33" stop-color="#545559"/><stop offset=".56" stop-color="#17181a"/><stop offset=".78" stop-color="#09090b"/><stop offset=".94" stop-color="#323336"/><stop offset="1" stop-color="#757575"/></linearGradient>
+<radialGradient id="body" cx=".35" cy=".2" r=".8">
+<stop stop-color="#48494d"/><stop offset=".5" stop-color="#212226"/><stop offset=".85" stop-color="#0b0b0d"/><stop offset="1" stop-color="#2b2220"/></radialGradient>
+<linearGradient id="fire" x2=".27" y2="1"><stop stop-color="#ffad54"/><stop offset=".39" stop-color="#ff6200"/><stop offset="1" stop-color="#ec3900"/></linearGradient>
+<filter id="glow" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<circle cx="80" cy="80" r="61" fill="url(#chrome)" stroke="#141414" stroke-width="2"/>
+<circle cx="80" cy="80" r="58" fill="url(#body)"/>
+<g fill="none" stroke="#998881" stroke-opacity=".62" stroke-width="1.25" transform="rotate(-12 80 80)">
+<ellipse cx="80" cy="32" rx="32.56" ry="2.54"/>
+<ellipse cx="80" cy="48" rx="48.37" ry="4.46"/>
+<ellipse cx="80" cy="64" rx="55.75" ry="5.62"/>
+<ellipse cx="80" cy="80" rx="58.00" ry="6.00"/>
+<ellipse cx="80" cy="96" rx="55.75" ry="5.62"/>
+<ellipse cx="80" cy="112" rx="48.37" ry="4.46"/>
+<ellipse cx="80" cy="128" rx="32.56" ry="2.54"/>
+<ellipse cx="80" cy="80" rx="53" ry="58"/><ellipse cx="80" cy="80" rx="39" ry="58"/><ellipse cx="80" cy="80" rx="21" ry="58"/><path d="M80 22v116"/>
+</g>
+<circle cx="80" cy="80" r="35" fill="#060608" opacity=".8" filter="url(#glow)"/>
+<g id="aim" fill="url(#fire)"><circle cx="54" cy="54" r="7"/><circle cx="106" cy="54" r="7"/><circle cx="54" cy="106" r="7"/><circle cx="106" cy="106" r="7"/><path d="M60 66l6-6 14 14 14-14 6 6-14 14 14 14-6 6-14-14-14 14-6-6 14-14Z"/></g>
+<use href="#aim" filter="url(#glow)" opacity=".55"/>
+<path d="M35 42Q74 2 120 37" stroke="#eee" fill="none" opacity=".48"/></svg>

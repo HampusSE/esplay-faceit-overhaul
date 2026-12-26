@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+<defs>
+<linearGradient id="chrome" x2=".95" y2=".6">
+<stop stop-color="#b9b9b9"/><stop offset=".08" stop-color="#48494c"/><stop offset=".21" stop-color="#191a1e"/><stop offset=".33" stop-color="#545559"/><stop offset=".56" stop-color="#17181a"/><stop offset=".78" stop-color="#09090b"/><stop offset=".94" stop-color="#323336"/><stop offset="1" stop-color="#757575"/></linearGradient>
+<radialGradient id="body" cx=".35" cy=".2" r=".8">
+<stop stop-color="#48494d"/><stop offset=".5" stop-color="#212226"/><stop offset=".85" stop-color="#0b0b0d"/><stop offset="1" stop-color="#2b2220"/></radialGradient>
+<linearGradient id="fire" x2=".27" y2="1"><stop stop-color="#ffad54"/><stop offset=".39" stop-color="#ff6200"/><stop offset="1" stop-color="#ec3900"/></linearGradient>
+<filter id="glow" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<g transform="rotate(18 80 80) skewX(-5) translate(6)">
+<circle cx="84" cy="85" r="61" fill="url(#chrome)" stroke="#151515" stroke-width="3"/>
+<circle cx="78" cy="79" r="60" fill="url(#chrome)" stroke="#141414"/>
+<circle cx="78" cy="79" r="55" fill="url(#body)" stroke="#646569" stroke-width="1.5"/>
+<circle cx="78" cy="79" r="50" fill="none" stroke="#090a0d" stroke-width="3"/>
+<path id="star" d="M78 38l10 28h31L94 84l10 31-26-18-26 18 10-31-25-18h31Z" fill="#00ef83"/>
+<use href="#star" filter="url(#glow)" opacity=".52"/>
+<path d="M78 38v40L37 66h31ZM78 78l41-12-25 18 10 31ZM78 78v19l-26 18Z" fill="#09ba6c"/>
+<path d="M78 38l10 28h31M37 66h31" fill="none" stroke="#7fffc1" stroke-width="1.5"/>
+</g></svg>

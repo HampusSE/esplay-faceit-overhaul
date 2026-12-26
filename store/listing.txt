@@ -1,0 +1,15 @@
+Overtime for Esplay | FACEIT Overhaul & Stats
+
+Give Esplay a FACEIT-inspired layout, or keep the original and turn on just the tools you want.
+
+• Jump into matchmaking, ladders and tournaments from one sidebar.
+• Check win rate, average kills, K/D, K/R and streaks across each player’s last 30 matches.
+• Compare map win rates for both teams and revisit recent games together.
+• See FACEIT level and Elo beside players, with optional links on Steam profiles.
+• Set an accent colour, choose a banner or name effect, and add GIF links to chat.
+
+Open Overtime in the toolbar to customize it. Enter your Esplay username under Stats for encounter history. Sharing styles and posting suggestions are optional and require Steam verification.
+
+Overtime never accepts a match, picks a map or sends a message for you.
+
+An independent project by HampusSE. Not affiliated with Esplay, FACEIT or Valve.

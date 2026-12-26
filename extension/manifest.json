@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "Overtime for Esplay | FACEIT Overhaul & Stats",
+  "description": "Player form, map comparisons, encounters and custom styles on Esplay. Switch between original and FACEIT-inspired layouts.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "assets/16.png",
+    "32": "assets/32.png",
+    "48": "assets/48.png",
+    "128": "assets/128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Overtime for Esplay"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://esplay.com/*",
+        "https://www.esplay.com/*"
+      ],
+      "js": [
+        "common.js",
+        "results.js",
+        "layout.js",
+        "players.js",
+        "extras.js"
+      ],
+      "css": [
+        "theme.css",
+        "pages.css",
+        "tools.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://steamcommunity.com/profiles/*",
+        "https://steamcommunity.com/id/*"
+      ],
+      "js": [
+        "common.js",
+        "steam.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/inter.woff2",
+        "assets/queue.svg",
+        "assets/ladder.svg",
+        "assets/cup.svg"
+      ],
+      "matches": [
+        "https://esplay.com/*",
+        "https://www.esplay.com/*"
+      ]
+    }
+  ],
+  "short_name": "Overtime",
+  "host_permissions": [
+    "https://www.faceit.com/*",
+    "https://overtime-esplay.seeberghampus.workers.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
+
