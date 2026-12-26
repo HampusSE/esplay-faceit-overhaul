@@ -1,30 +1,64 @@
+[![Overtime for Esplay by HampusSE](store/promo-wide.png)](https://github.com/HampusSE/esplay-faceit-overhaul/releases/latest)
+
+<p align="center">
+  <strong><a href="https://github.com/HampusSE/esplay-faceit-overhaul/releases/download/v1.0.4/Overtime-1.0.4.zip">Download Overtime 1.0.4 (.zip)</a></strong> &nbsp; · &nbsp;
+  <a href="#install">Install</a> &nbsp; · &nbsp;
+  <a href="#svenska">På svenska</a> &nbsp; · &nbsp;
+  <a href="https://github.com/HampusSE/esplay-faceit-overhaul/releases/latest">Release notes</a> &nbsp; · &nbsp;
+  <a href="https://overtime-esplay.seeberghampus.workers.dev/privacy">Privacy</a>
+</p>
+
 # Overtime for Esplay
 
-An independent Manifest V3 extension by HampusSE. Overtime brings a FACEIT-inspired desktop layout and CS2 stats to Esplay. Esplay handles matchmaking, parties, chat, vetoes and sign-in. Overtime has no automatic queue, ready, accept, ban or send action.
+See how each player has performed over their last 30 matches, compare both teams before a veto and find games you played together. Use the FACEIT-inspired desktop layout or keep Esplay’s original interface. Both support the same player tools.
 
-![Overtime for Esplay](store/promo-wide.png)
+## Install
 
-## Use Overtime
+1. **[Download Overtime-1.0.4.zip](https://github.com/HampusSE/esplay-faceit-overhaul/releases/download/v1.0.4/Overtime-1.0.4.zip)** and extract it to a folder you can keep. The folder should contain `manifest.json`.
+2. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave.
+3. Turn on **Developer mode**, click **Load unpacked** and select the extracted folder.
+4. Open [Esplay](https://esplay.com/) or reload your tab. Click the puzzle piece in your browser toolbar and select **Overtime**.
 
-Load the `extension` directory as an unpacked extension in Chrome or Brave 120+ and refresh any open Esplay tabs. Keep the unpacked folder in place. The extension has no build step. When switching to a store installation, use only one copy at a time.
+Keep the folder in place. This preview needs manual updates. If you switch to the Chrome Web Store version, disable the unpacked copy first. Each installation has its own settings.
 
-- **Layout** switches the desktop interface and includes the accent palette, GIF drafts, update notices and optional FACEIT cards on Steam profiles. Below 1040 CSS pixels the site keeps its compact navigation.
-- **Stats** configures form, gather stats, individual numbers, streaks, player tags, map comparisons, encounters and FACEIT information. Set your Esplay username to enable shared results. Click a stat strip for match links and per-map results. Drag a panel by its header and resize it from the corner.
-- **Style** previews a local banner and a name effect. Enable shared styles to see what other Overtime users have published.
-- **Community** opens the suggestions board. To post, vote or publish a style, enter your Esplay name and verify the linked account through Steam OpenID. When Steam returns you to Overtime, the initiating extension connects automatically. Verification lasts 30 days. Disconnect removes local access. Delete shared data removes the community record along with its contributions.
+<a id="svenska"></a>
+<details>
+<summary><strong>Installera i Chrome eller Brave på svenska</strong></summary>
 
-The main controls support English, Svenska, Norsk, Suomi and Dansk. Some help text and service responses are in English. Other enhancements may place their own elements in the same room. Turn off overlapping features if you keep several extensions installed. Overtime has its own settings and shared content.
+1. [Ladda ner Overtime-1.0.4.zip](https://github.com/HampusSE/esplay-faceit-overhaul/releases/download/v1.0.4/Overtime-1.0.4.zip) och packa upp filen i en mapp som du kan behålla.
+2. Öppna `chrome://extensions` i Chrome eller `brave://extensions` i Brave.
+3. Slå på **Programmerarläge**, klicka på **Läs in opaketerat tillägg** och välj mappen som innehåller `manifest.json`.
+4. Ladda om [Esplay](https://esplay.com/). Klicka på pusselbiten i webbläsaren och välj **Overtime**.
 
-| Desktop | Room |
+Behåll mappen på datorn. Stäng av den här versionen innan du installerar tillägget från Chrome Web Store. Inställningarna sparas separat.
+
+</details>
+
+## Try it in a match
+
+| Choose your layout | Read the lineup |
 | --- | --- |
-| ![New layout](store/01-overhaul.png) | ![Player form](store/02-form.png) |
-| ![Team map comparison](store/03-veto.png) | ![Extension controls](store/04-controls.png) |
+| [![Overtime desktop and navigation](store/01-overhaul.png)](store/01-overhaul.png) | [![Recent form with sample players](store/02-form.png)](store/02-form.png) |
+| Use **Layout** to switch designs, choose an accent or enable GIF drafts. Narrow windows keep compact navigation. | Click a player’s stats to open match links, streaks and map results. Enter your Esplay username under **Stats** for encounters. |
+| **Compare the map pool** | **Make it yours** |
+| [![Map comparison with sample teams](store/03-veto.png)](store/03-veto.png) | [![Overtime settings and style preview](store/04-controls.png)](store/04-controls.png) |
+| Open **Map comparison** to see the win rate and sample size for both teams. Drag the panel by its header and resize it from the corner. | Pick a banner and name effect in **Style**. Turn individual stats on or off, including optional FACEIT cards on Steam profiles. |
+
+Overtime never queues, accepts a match, bans a map or sends a message for you. If another extension shows the same stats, disable the overlapping tools in one of them.
+
+## Community
+
+Read suggestions without signing in. To share a style, post, comment or vote, enter your Esplay name in **Community** and verify your linked Steam account. Verification lasts 30 days. **Disconnect** removes local access. **Delete shared data** removes your community record and contributions.
+
+The main controls support English, Svenska, Norsk, Suomi and Dansk. Some help text and service messages are in English.
 
 ## What the numbers mean
 
 Each player's window contains up to 30 unique, scored games from the public profile. K/D and K/R use total kills divided by total deaths and total rounds. A dash means insufficient data. Encounters are the intersection of two recent windows. A team's map rate pools player results, so teammates who played together can each contribute an observation. A missing FACEIT match leaves the badge blank. Map strength needs at least four games and 65% wins. The opening-duel tag uses Esplay's separate opening stats.
 
 ## Development
+
+To run from source, load the `extension` directory directly in a Chromium browser version 120 or later. No build step is required.
 
 Use Node.js 24 and Python 3. From the repository root run
 
