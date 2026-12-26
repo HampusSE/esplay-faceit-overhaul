@@ -2,6 +2,7 @@
   const {el,send,defaults,translator} = Overtime;
   const {maps,summarize,encounters,percent} = MatchForm;
   const memo=new Map(), people=new Map(), tasks=[];
+  const mapPanel=Symbol('map comparison');
   let running=0, settings, t, route, race=0, timeout, room, panel, selected, groups=[], mine='', matchCache=0;
   let vetoTimer, vetoStarted=0;
   const qs=(s,n=document)=>n?.querySelector(s);
@@ -87,7 +88,7 @@
       const row=people.get(node.dataset.player);
       if(row) fill(node,row);
     }
-    if(panel?.isConnected && !panel.matches(':focus-within') && (selected===p.k || selected==='maps' || p.k===mine)) renderPanel();
+    if(panel?.isConnected && !panel.matches(':focus-within') && (selected===p.k || selected===mapPanel || p.k===mine)) renderPanel();
   }
   function fill(node,p) {
     node.replaceChildren();
@@ -135,10 +136,10 @@
     panel=el('section','hs-panel');
     panel.dataset.foUi='';
     panel.setAttribute('role','dialog');
-    panel.setAttribute('aria-label',id==='maps'?t(9):people.get(id).name);
+    panel.setAttribute('aria-label',id===mapPanel?t(9):people.get(id).name);
     const close=el('button','hs-x','×');close.type='button';close.title=t(37);
     close.onclick=()=>{closePanel();anchor.focus({preventScroll:true})};
-    const handle=el('div','hs-handle','OVERTIME  /  '+(id==='maps'?t(9):t(2)));
+    const handle=el('div','hs-handle','OVERTIME  /  '+(id===mapPanel?t(9):t(2)));
     handle.onpointerdown=e=>{
       const r=panel.getBoundingClientRect();
       handle.setPointerCapture(e.pointerId);
@@ -150,11 +151,11 @@
     };
     panel.append(close,handle,el('div','hs-body'));
     document.body.append(panel);
-    const kind=id==='maps'?'mapSize':'playerSize';
+    const kind=id===mapPanel?'mapSize':'playerSize';
     const size=settings[kind];
     const rect=anchor.getBoundingClientRect();
     panel.style.width=(size?.[0]||410)+'px';
-    panel.style.height=(size?.[1]||(id==='maps'?660:450))+'px';
+    panel.style.height=(size?.[1]||(id===mapPanel?660:450))+'px';
     const left=anchor.closest('#fo-sidebar')?anchor.closest('#fo-sidebar').getBoundingClientRect().right+10:rect.left;
     panel.style.left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-12,left))+'px';
     panel.style.top=Math.max(8,Math.min(innerHeight-panel.offsetHeight-14,rect.bottom+8))+'px';
@@ -170,7 +171,7 @@
     const body=qs('.hs-body',panel);
     if(!body)return;
     body.replaceChildren();
-    if(selected==='maps') {radar(body);return}
+    if(selected===mapPanel) {radar(body);return}
     const p=people.get(selected);
     if(!p)return;
     const h=el('h3','',p.name);
@@ -284,14 +285,14 @@
         if(!match.map_id && !match.completed && settings.maps){
           vetoStarted ||= Date.now();
           if(Date.now()-vetoStarted<600000){
-            const delay=selected==='maps'?5000:12000;
+            const delay=selected===mapPanel?5000:12000;
             matchCache=Date.now()+delay;
             clearTimeout(vetoTimer);
             vetoTimer=setTimeout(schedule,delay+20);
           }
         }
         schedule();
-        if(selected==='maps')renderPanel();
+        if(selected===mapPanel)renderPanel();
       }).catch(()=>{if(current===race)matchCache=Date.now()+30000});
     }
     const names=new Set(groups.flat());
@@ -317,11 +318,15 @@
     }
     if(settings.maps && m[1]==='m' && groups.length===2){
       for(const u of room.users.filter(p=>[1,2].includes(p.team)))person(u.username);
-      const mount=qs('#fo-sidebar .fo-play')||document.body;
+      const sidebar=qs('#fo-sidebar .fo-play');
+      const scoreboard=!sidebar && qs('.flex.items-stretch:has(>div>.grid.tabular-nums>.contents>.group.bg-cover)',main);
+      const mount=sidebar || scoreboard?.parentElement || document.body;
       const radar=qs('#hs-radar')||el('button','hs-mapbtn','◈   '+t(9));
-      if(radar.parentElement!==mount){
+      if(radar.parentElement!==mount || (scoreboard && radar.nextElementSibling!==scoreboard)){
         radar.id='hs-radar';radar.dataset.foUi='';radar.type='button';
-        radar.onclick=()=>open('maps',radar);mount.append(radar);
+        radar.classList.toggle('hs-inline',!!scoreboard);
+        radar.onclick=()=>open(mapPanel,radar);
+        if(scoreboard)scoreboard.before(radar);else mount.append(radar);
       }
     }
   }
@@ -336,6 +341,12 @@
   watch.observe(document,{subtree:true,childList:true});
   chrome.storage.onChanged.addListener(ch=>{if(Object.keys(ch).some(k=>k in defaults || k==='siteLanguage'))init()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+  window.addEventListener('resize',()=>{
+    if(!panel?.isConnected)return;
+    const rect=panel.getBoundingClientRect();
+    panel.style.left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-8,rect.left))+'px';
+    panel.style.top=Math.max(8,Math.min(innerHeight-panel.offsetHeight-8,rect.top))+'px';
+  });
   document.addEventListener('visibilitychange',schedule);
   window.navigation?.addEventListener('navigatesuccess',schedule);
   init();

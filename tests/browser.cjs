@@ -71,11 +71,27 @@ async function smoke() {
     await load('/m/JpNcFVqnFfkm');
     await p.waitForFunction(()=>document.querySelectorAll('.hs-stat:has(b)').length===10);
     assert.doesNotMatch((await p.locator('.hs-stat').allTextContents()).join(' '),/undefined|NaN/);
+    const checkRows=async()=>{
+      await p.waitForFunction(()=>document.querySelectorAll('.hs-stat:has(b)').length===10);
+      assert.ok(await p.locator('.hs-stat').evaluateAll(nodes=>nodes.every(n=>{
+        const grid=n.closest('.grid.tabular-nums');
+        if(!grid || n.scrollWidth>n.clientWidth+1)return false;
+        const a=n.getBoundingClientRect(),b=grid.getBoundingClientRect();
+        return a.left>=b.left && a.right<=b.right+1 && a.width>b.width*.90;
+      })));
+    };
+    await p.setViewportSize({width:1280,height:850});
+    await checkRows();
     await p.locator('.hs-stat').first().click();
     await p.waitForSelector('.hs-panel .hs-metrics');
     await p.keyboard.press('Escape');
     await p.locator('#hs-radar').click();
     await p.waitForSelector('.hs-panel canvas');
+    await search.click();
+    await field.waitFor();
+    await p.locator('.hs-panel').waitFor({state:'hidden'});
+    await field.press('Escape');
+    await field.waitFor({state:'detached'});
     await p.keyboard.press('Escape');
     await pop.locator('nav button').nth(1).click();
     await pop.locator('#form').uncheck();
@@ -90,6 +106,11 @@ async function smoke() {
     await layout.click();
     await p.waitForSelector('#fo-sidebar',{state:'detached'});
     await p.waitForSelector('.hs-stat b');
+    await p.waitForSelector('#hs-radar.hs-inline');
+    await checkRows();
+    await p.locator('#hs-radar').click();
+    await p.waitForSelector('.hs-panel canvas');
+    await p.keyboard.press('Escape');
     console.log('Completed match, player details, map radar and original layout passed');
     // Keep this draft test separate from the site's real composer.
     await pop.locator('#gifs').click();

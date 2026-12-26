@@ -103,7 +103,10 @@ export default {
       if (!/^Bearer [a-f0-9-]{72}$/.test(token)) return error('Connect Steam first.',401);
       const user = await db.prepare('SELECT id,name,banner,effect,posted FROM members WHERE auth=? AND expires>unixepoch()').bind(await hash(token.slice(7))).first();
       if (!user) return error('Verify again to continue.',401);
-      if (path==='/me') return json({name:user.name,banner:user.banner,effect:user.effect});
+      if (path==='/me') {
+        const votes=await db.prepare('SELECT idea FROM votes WHERE owner=? AND idea IN (SELECT id FROM ideas ORDER BY id DESC LIMIT 50)').bind(user.id).all();
+        return json({name:user.name,banner:user.banner,effect:user.effect,votes:votes.results.map(v=>v.idea)});
+      }
       if (path==='/remove') {
         await db.prepare('DELETE FROM members WHERE id=?').bind(user.id).run();
         return json({ok:true});

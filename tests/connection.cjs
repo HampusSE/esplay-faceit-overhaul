@@ -29,7 +29,8 @@ async function run(){
   await worker.evaluate(({ticket,key})=>{
     chrome.tabs.create=async({url})=>{globalThis.testUrl=url;return {id:123}};
     globalThis.fetch=async (url,opts)=>{
-      if(url.endsWith('/board'))return Response.json([]);
+      if(url.endsWith('/board'))return Response.json([{id:7,name:'Another',message:'Map samples',votes:1,comments:0}]);
+      if(url.endsWith('/me'))return Response.json({name:'Sample',votes:[7]});
       if(!url.endsWith('/connect'))throw Error('Unexpected request');
       const data=JSON.parse(opts.body);
       if(data.ticket!==ticket)throw Error('Unexpected ticket');
@@ -60,8 +61,11 @@ async function run(){
   await pop.reload();
   await pop.locator('nav button').last().click();
   await pop.getByText('Sample · Verified').waitFor();
+  await pop.getByRole('button',{name:/Unvote/}).waitFor();
   await pop.getByText('Disconnect',{exact:true}).click();
   await pop.getByText('Verify with Steam',{exact:true}).waitFor();
+  await pop.getByText('Map samples',{exact:true}).waitFor();
+  assert.equal(await pop.locator('article button').count(),1);
   console.log('Connection, callback, session, popup refresh and disconnect passed in an isolated browser');
  } finally {await context.close()}
 }

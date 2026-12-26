@@ -99,8 +99,12 @@ test('board tracks one vote per person, replies, post cooldown and cascading del
   const [record]=await call('/board');
   assert.equal(record.votes,1);
   assert.equal(record.comments,1);
+  assert.deepEqual((await call('/me',1)).votes,[idea]);
+  assert.deepEqual((await call('/me',0)).votes,[]);
+  assert.ok(!('owner' in record));
   assert.equal((await call('/replies/'+idea))[0].name,'Bravo');
   await call('/vote',1,{idea,vote:false});
+  assert.deepEqual((await call('/me',1)).votes,[]);
   assert.equal((await call('/board'))[0].votes,0);
   await call('/remove',0);
   assert.deepEqual(await call('/board'),[]);

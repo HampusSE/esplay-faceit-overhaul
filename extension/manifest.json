@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Overtime for Esplay | FACEIT Overhaul & Stats",
   "description": "Player form, map comparisons, encounters and custom styles on Esplay. Switch between original and FACEIT-inspired layouts.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minimum_chrome_version": "120",
   "permissions": [
     "storage"

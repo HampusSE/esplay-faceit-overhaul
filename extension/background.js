@@ -4,7 +4,7 @@ const memo = new Map();
 async function request(url, options={}) {
   const response = await fetch(url,{...options, credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
   const data = await response.json();
-  if (!response.ok) throw Error(data.error || 'Request failed');
+  if (!response.ok) throw Object.assign(Error(data.error || 'Request failed'),{status:response.status});
   return data;
 }
 async function cached(key,load) {
@@ -53,7 +53,15 @@ async function handle(msg,sender) {
   if (msg.type==='write' && ['/me','/remove','/style','/vote','/idea','/reply'].includes(msg.route)) {
     const token=(await chrome.storage.local.get('session')).session;
     if(!token || !/^[a-f0-9-]{72}$/.test(token)) throw Error('Connect Steam first.');
-    const data=await request(origin+msg.route,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(msg.body||{})});
+    let data;
+    try {
+      data=await request(origin+msg.route,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(msg.body||{})});
+    } catch (err) {
+      if(err.status===401 && (await chrome.storage.local.get('session')).session===token){
+        await chrome.storage.local.remove(['member','session','sessionExpiry','votes']);
+      }
+      throw err;
+    }
     if (msg.route==='/style'||msg.route==='/remove') memo.delete('styles');
     return data;
   }

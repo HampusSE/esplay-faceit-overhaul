@@ -21,6 +21,9 @@ html[data-hs-accent] .seasonal-logo svg stop{stop-color:var(--hs-accent)}
  background:#191919;border-radius:5px;border:1px solid #444;color:#eee;font-size:13px;font-weight:700;
  padding:10px 14px;box-shadow:0 6px 26px #0006;transition:background .15s}
 .hs-mapbtn:hover{background:#292929;border-color:var(--hs-tone)}
+.hs-mapbtn.hs-inline{position:static;align-self:flex-end;background:var(--color-gray-850,#191919);
+ border-color:var(--color-gray-700,#444);color:var(--hs-tone);box-shadow:none;padding:8px 14px}
+.hs-mapbtn.hs-inline:hover{border-color:var(--hs-tone)}
 body:has(.root>.fixed.left-0 .slide-in-from-bottom-4) .hs-mapbtn{left:auto;right:calc(50% - 80px)}
 .hs-panel{position:fixed;z-index:10001;color:#eee;background:#131313;border:1px solid #363636;
  border-radius:10px;overflow:auto;resize:both;min-width:min(310px,92vw);min-height:190px;
@@ -84,3 +87,18 @@ body:has(.root>.fixed.left-0 .slide-in-from-bottom-4) .hs-mapbtn{left:auto;right
  text-align:left;color:var(--fo-accent);background:#131313;border:1px solid #373737;border-radius:6px;font-size:12px}
 #fo-sidebar .fo-play #hs-radar:hover{border-color:var(--fo-accent);background:#1b1b1b}
 [data-fo-shell]:has([data-fo-role=search] input) :is(.hs-panel,.hs-mapbtn){visibility:hidden}
+/* Esplay renders a completed scoreboard row as five adjacent grid cells.
+   Keep the site's columns intact and let the second line use the whole row. */
+#main .grid.tabular-nums:has(>.contents>.hs-anchor:not(.hs-compact)){container-type:inline-size}
+#main .grid.tabular-nums>.contents>.hs-anchor:not(.hs-compact){
+ overflow:visible;min-width:0}
+#main .grid.tabular-nums>.contents>.hs-anchor:not(.hs-compact)~div{
+ height:auto;min-height:77px;padding-bottom:24px}
+#main .grid.tabular-nums>.contents>.hs-anchor:not(.hs-compact)>.hs-stat{
+ right:auto;width:calc(100cqw - 14px);max-width:none;gap:clamp(6px,1.8cqw,14px);
+ font-size:clamp(10px,2.25cqw,11px);background:#090909c2;overflow-x:auto;scrollbar-width:none}
+#main .grid.tabular-nums .hs-stat .hs-tag{text-align:right}
+@container (max-width:400px){
+ #main .grid.tabular-nums>.contents>.hs-anchor:not(.hs-compact)>.hs-stat{gap:4px;padding-inline:4px}
+ #main .grid.tabular-nums .hs-stat .hs-tag{display:none}
+}

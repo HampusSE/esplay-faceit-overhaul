@@ -142,16 +142,19 @@ function community(){
     },'main'));
   }
   const board=el('div');main.append(board);
-  read('/board').then(ideas=>{
+  Promise.all([read('/board'),connected?write('/me'):null]).then(([ideas,me])=>{
+    if(!board.isConnected)return;
+    if(Array.isArray(me?.votes))prefs.votes=me.votes;
     if(!ideas.length)board.append(el('p','',t(45)));
     for(const idea of ideas) {
       const article=el('article');
       const actions=el('div','actions'), voted=prefs.votes.includes(idea.id);
       article.append(el('b','',idea.name),el('p','',idea.message),actions);
-      actions.append(btn('▲ '+idea.votes+' · '+t(voted?69:68),async()=>{
+      if(connected)actions.append(btn('▲ '+idea.votes+' · '+t(voted?69:68),async()=>{
         await write('/vote',{idea:idea.id,vote:!voted});
-        await save('votes',voted?prefs.votes.filter(v=>v!==idea.id):[...prefs.votes,idea.id]);render();
+        render();
       }));
+      else actions.append(el('span','','▲ '+idea.votes));
       const thread=el('div');article.append(thread);
       actions.append(btn(t(47)+' · '+idea.comments,async()=>{
         if(thread.childNodes.length){thread.replaceChildren();return}
@@ -178,6 +181,13 @@ function render(){
   [layout,stats,appearance,community][page]();
   main.scrollTop=0;
 }
+chrome.storage.onChanged.addListener((changes,area)=>{
+  if(!prefs || area!=='local' || !changes.session)return;
+  for(const key of ['session','sessionExpiry','member','name','votes']){
+    if(changes[key])prefs[key]=changes[key].newValue??(key==='votes'?[]:'');
+  }
+  if(page===3)render();
+});
 chrome.storage.local.get({...defaults,siteLanguage:'en',votes:[],session:'',sessionExpiry:0,member:''}).then(data=>{
   prefs=data;
   const lang=$('#lang');
