@@ -49,6 +49,20 @@ async function smoke() {
     await p.waitForSelector('#fo-sidebar',{state:'detached'});
     await p.setViewportSize({width:1536,height:900});
     await p.waitForSelector('#fo-sidebar');
+    const search=p.locator('[data-fo-role=search] button').first();
+    const field=p.locator('[data-fo-role=search] input');
+    await search.click();
+    await field.press('Escape');
+    await field.waitFor({state:'detached'});
+    await search.click();
+    await p.mouse.click(1400,300);
+    await field.waitFor({state:'detached'});
+    for (const lang of ['sv','en','fi','no','da']){
+      await pop.locator('#lang').selectOption(lang);
+      assert.equal(await pop.locator('nav button').count(),4);
+      assert.ok(await pop.locator('nav').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    }
+    await pop.locator('#lang').selectOption('auto');
     await pop.locator('nav button').nth(2).click();
     await pop.locator('main select').first().selectOption('ice');
     await pop.locator('nav button').first().click();
@@ -63,6 +77,16 @@ async function smoke() {
     await p.locator('#hs-radar').click();
     await p.waitForSelector('.hs-panel canvas');
     await p.keyboard.press('Escape');
+    await pop.locator('nav button').nth(1).click();
+    await pop.locator('#form').uncheck();
+    await p.waitForSelector('.hs-stat',{state:'detached'});
+    await p.waitForSelector('#hs-radar');
+    await pop.locator('#maps').uncheck();
+    await p.waitForSelector('#hs-radar',{state:'detached'});
+    await pop.locator('#form').check();
+    await p.waitForSelector('.hs-stat b');
+    await pop.locator('#maps').check();
+    await pop.locator('nav button').nth(0).click();
     await layout.click();
     await p.waitForSelector('#fo-sidebar',{state:'detached'});
     await p.waitForSelector('.hs-stat b');

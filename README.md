@@ -11,7 +11,7 @@ Load the `extension` directory as an unpacked extension in Chrome or Brave 120+ 
 - **Layout** switches the desktop interface and includes the accent palette, GIF drafts, update notices and optional FACEIT cards on Steam profiles. Below 1040 CSS pixels the site keeps its compact navigation.
 - **Stats** configures form, gather stats, individual numbers, streaks, player tags, map comparisons, encounters and FACEIT information. Set your Esplay username to enable shared results. Click a stat strip for match links and per-map results. Drag a panel by its header and resize it from the corner.
 - **Style** previews a local banner and a name effect. Enable shared styles to see what other Overtime users have published.
-- **Community** opens the suggestions board. To post, vote or publish a style, enter your Esplay name, verify the linked Steam account through Steam OpenID, then paste the short-lived Overtime key into the popup. Verification lasts 30 days. Disconnect removes local access. Delete shared data removes the community record along with its contributions.
+- **Community** opens the suggestions board. To post, vote or publish a style, enter your Esplay name and verify the linked account through Steam OpenID. When Steam returns you to Overtime, the initiating extension connects automatically. Verification lasts 30 days. Disconnect removes local access. Delete shared data removes the community record along with its contributions.
 
 The main controls support English, Svenska, Norsk, Suomi and Dansk. Some help text and service responses are in English. Other enhancements may place their own elements in the same room. Turn off overlapping features if you keep several extensions installed. Overtime has its own settings and shared content.
 
@@ -41,9 +41,11 @@ The optional browser check uses a fresh temporary profile and the live public we
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/browser.cjs
+node tests/rooms.cjs
+node tests/connection.cjs
 ```
 
-The check navigates to the matchmaking page without entering the queue. It tests a public completed match in both layouts and inserts a GIF into a local test field. It does not use a personal browser profile.
+The first check navigates to the matchmaking page without entering the queue. It tests a public completed match in both layouts and inserts a GIF into a local test field. The other two checks run simulated rooms, veto updates and a simulated identity provider. None of these tests use a personal browser profile.
 
 ## Service
 

@@ -79,3 +79,8 @@ body:has(.root>.fixed.left-0 .slide-in-from-bottom-4) .hs-mapbtn{left:auto;right
 #main .contents:has(.hs-compact)>.flex>div[class*="h-[46px]"]:not(.hs-compact),
 #main .contents:has(.hs-compact)>div[class*="h-[46px]"]:not(.hs-compact){min-height:74px}
 #main .hs-anchor.hs-compact>.hs-stat{overflow-x:auto;scrollbar-width:none;gap:4px;padding-inline:4px}
+#main .hs-compact .hs-tag{display:none}
+#fo-sidebar .fo-play #hs-radar{position:static;width:100%;padding:10px 6px;margin-top:3px;box-shadow:none;
+ text-align:left;color:var(--fo-accent);background:#131313;border:1px solid #373737;border-radius:6px;font-size:12px}
+#fo-sidebar .fo-play #hs-radar:hover{border-color:var(--fo-accent);background:#1b1b1b}
+[data-fo-shell]:has([data-fo-role=search] input) :is(.hs-panel,.hs-mapbtn){visibility:hidden}

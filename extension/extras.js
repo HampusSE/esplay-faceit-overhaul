@@ -133,7 +133,7 @@
     const pop=qs('[role="dialog"][class*="w-[416px]"],[data-radix-popper-content-wrapper] [class*="w-[416px]"]');
     if(!pop || bell.dataset.state!=='open'||qs('.hs-changes',pop))return;
     const note=el('div','hs-changes');
-    note.append(el('b','','Overtime · '+version),el('p','',[t(1),t(2),t(9),t(10),t(12)].join(' · ')));
+    note.append(el('b','','Overtime · '+version),el('p','',Overtime.updates(language)));
     const close=el('button','',t(37));close.onclick=()=>chrome.storage.local.set({seen:version});
     note.append(close);pop.prepend(note);
   }

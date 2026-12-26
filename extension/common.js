@@ -23,5 +23,12 @@ globalThis.Overtime = (() => {
     if(res?.error) throw Error(res.error);
     return res?.value;
   };
-  return {defaults,translator,el,send,origin};
+  const updates=lang=>({
+    en:'Search opens in a centered panel. Steam verification connects automatically after approval. Map comparison has moved to the match sidebar.',
+    sv:'Sök i en centrerad panel. Steam-verifiering ansluter automatiskt efter godkännande. Kartjämförelsen finns nu i matchens sidomeny.',
+    no:'Søk i et sentrert panel. Steam kobles til automatisk etter godkjenning. Kartsammenligningen er flyttet til sidemenyen i kampen.',
+    da:'Søg i et centreret panel. Steam forbindes automatisk efter godkendelse. Kortsammenligningen er flyttet til kampens sidemenu.',
+    fi:'Haku avautuu keskelle näyttöä. Steam-yhteys muodostetaan automaattisesti hyväksymisen jälkeen. Karttavertailu löytyy ottelun sivupalkista.'
+  })[lang] || 'Search, match comparisons and Steam verification have been updated.';
+  return {defaults,translator,el,send,origin,updates};
 })();

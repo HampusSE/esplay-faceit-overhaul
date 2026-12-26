@@ -3,6 +3,7 @@
   const {maps,summarize,encounters,percent} = MatchForm;
   const memo=new Map(), people=new Map(), tasks=[];
   let running=0, settings, t, route, race=0, timeout, room, panel, selected, groups=[], mine='', matchCache=0;
+  let vetoTimer, vetoStarted=0;
   const qs=(s,n=document)=>n?.querySelector(s);
   const all=(s,n=document)=>[...n.querySelectorAll(s)];
   const text=n=>n.textContent.trim();
@@ -154,7 +155,8 @@
     const rect=anchor.getBoundingClientRect();
     panel.style.width=(size?.[0]||410)+'px';
     panel.style.height=(size?.[1]||(id==='maps'?660:450))+'px';
-    panel.style.left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-12,rect.left))+'px';
+    const left=anchor.closest('#fo-sidebar')?anchor.closest('#fo-sidebar').getBoundingClientRect().right+10:rect.left;
+    panel.style.left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-12,left))+'px';
     panel.style.top=Math.max(8,Math.min(innerHeight-panel.offsetHeight-14,rect.bottom+8))+'px';
     panel.onpointerup=()=>{
       if(!panel)return;
@@ -259,6 +261,7 @@
     body.append(el('p','',t(20)+' 30 · WR % ('+t(21)+')'));
   }
   function reset() {
+    clearTimeout(vetoTimer);vetoStarted=0;
     race++;closePanel();people.clear();groups=[];room=null;matchCache=0;
     all('.hs-stat,#hs-radar').forEach(n=>n.remove());
     all('.hs-anchor').forEach(n=>n.classList.remove('hs-anchor','hs-compact'));
@@ -269,23 +272,31 @@
     if(route!==location.pathname) {reset();route=location.pathname}
     const m=/^\/(m|g)\/([\w-]+)/.exec(route);
     const main=qs('.root-outlet');
-    if(document.hidden || !m || !main || !settings || !settings.form || (m[1]==='g'&&!settings.gathers) || route.endsWith('/replay'))return;
+    if(document.hidden || !m || !main || !settings || (!settings.form && (!settings.maps || m[1]!=='m')) || (m[1]==='g'&&!settings.gathers) || route.endsWith('/replay'))return;
     if(settings.encounters && settings.name){mine=key(settings.name);person(settings.name)}
     const current=race;
     if(m[1]==='m' && matchCache<Date.now()) {
       matchCache=Date.now()+300000;
-      load('match/get',{id:m[2]},30000).then(match=>{
+      load('match/get',{id:m[2]},4500).then(match=>{
         if(current!==race || !match.users)return;
         room=match;
         groups=[1,2].map(team=>match.users.filter(p=>p.team===team).map(p=>key(p.username)));
-        if(!match.map_id)matchCache=Date.now()+30000;
+        if(!match.map_id && !match.completed && settings.maps){
+          vetoStarted ||= Date.now();
+          if(Date.now()-vetoStarted<600000){
+            const delay=selected==='maps'?5000:12000;
+            matchCache=Date.now()+delay;
+            clearTimeout(vetoTimer);
+            vetoTimer=setTimeout(schedule,delay+20);
+          }
+        }
         schedule();
         if(selected==='maps')renderPanel();
-      }).catch(()=>{matchCache=Date.now()+90000});
+      }).catch(()=>{if(current===race)matchCache=Date.now()+30000});
     }
     const names=new Set(groups.flat());
     const live=new Set();
-    for(const a of all('a[href^="/u/"]',main)) {
+    for(const a of settings.form?all('a[href^="/u/"]',main):[]) {
       if(!text(a) || a.closest('.hs-panel,.hs-stat'))continue;
       let name;
       try{name=decodeURIComponent(a.pathname.split('/')[2])}catch{continue}
@@ -304,10 +315,14 @@
     for(const box of all('.hs-anchor',main))if(!live.has(box)){
       qs('.hs-stat',box)?.remove();box.classList.remove('hs-anchor','hs-compact');
     }
-    if(settings.maps && m[1]==='m' && groups.length===2 && !qs('#hs-radar')){
+    if(settings.maps && m[1]==='m' && groups.length===2){
       for(const u of room.users.filter(p=>[1,2].includes(p.team)))person(u.username);
-      const radar=el('button','hs-mapbtn','◈   '+t(9));radar.id='hs-radar';radar.dataset.foUi='';
-      radar.onclick=()=>open('maps',radar);document.body.append(radar);
+      const mount=qs('#fo-sidebar .fo-play')||document.body;
+      const radar=qs('#hs-radar')||el('button','hs-mapbtn','◈   '+t(9));
+      if(radar.parentElement!==mount){
+        radar.id='hs-radar';radar.dataset.foUi='';radar.type='button';
+        radar.onclick=()=>open('maps',radar);mount.append(radar);
+      }
     }
   }
   const watch=new MutationObserver(records=>{

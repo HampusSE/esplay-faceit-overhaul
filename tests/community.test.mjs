@@ -11,7 +11,7 @@ function setup(t) {
   t.after(()=>db.close());
   db.exec('PRAGMA foreign_keys=ON');
   db.exec(readFileSync(new URL('../service/schema.sql',import.meta.url),'utf8'));
-  const env={DB:{prepare(sql){
+  const env={DB:{batch:stmts=>stmts.map(stmt=>stmt.run()),prepare(sql){
     const s=db.prepare(sql);
     function statement(...args) {
       return {
@@ -38,8 +38,44 @@ function setup(t) {
     assert.equal(response.status,200,args[0]);
     return response.json();
   }
-  return {call,request,db};
+  return {call,request,db,env};
 }
+test('Steam consent pairs the initiating browser once and keeps the access key out of HTML',async t=>{
+  const {env}=setup(t);
+  const proof=randomUUID()+randomUUID();
+  const challenge=createHash('sha256').update(proof).digest('hex');
+  const call=(url,options)=>worker.fetch(new Request(url,options),env);
+  const start=await call('https://example.test/login?player=Charlie&challenge='+challenge);
+  const destination=new URL(start.headers.get('Location'));
+  assert.equal(destination.origin,'https://steamcommunity.com');
+  const url=new URL(destination.searchParams.get('openid.return_to'));
+  const steamID='https://steamcommunity.com/openid/id/76561197960265729';
+  const fields={ns:'http://specs.openid.net/auth/2.0',mode:'id_res',op_endpoint:'https://steamcommunity.com/openid/login',
+    claimed_id:steamID,identity:steamID,return_to:url.href,assoc_handle:'sample',
+    response_nonce:new Date().toISOString().slice(0,19)+'Z'+randomUUID(),signed:'signed,op_endpoint,claimed_id,identity,return_to,response_nonce,assoc_handle'};
+  for(const [k,v] of Object.entries(fields))url.searchParams.set('openid.'+k,v);
+  let matched=false;
+  t.mock.method(globalThis,'fetch',async target=>{
+    if(target===fields.op_endpoint)return new Response('is_valid:true\n');
+    assert.equal(new URL(target).origin,'https://esplay.com');
+    return Response.json({id:3,username:'Charlie',steamid:matched?1:2});
+  });
+  assert.match(await (await call(url)).text(),/Verification failed/);
+  matched=true;
+  const html=await (await call(url)).text();
+  const ticket=/data-ticket="([^"]+)"/.exec(html)?.[1];
+  assert.ok(ticket);
+  assert.match(await (await call(url)).text(),/Verification failed/);
+  const redeem=proof=>call('https://example.test/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket,proof})});
+  assert.equal((await redeem(randomUUID()+randomUUID())).status,401);
+  const me=await (await redeem(proof)).json();
+  assert.equal(me.name,'Charlie');
+  assert.equal(me.key.length,72);
+  assert.ok(!html.includes(me.key));
+  assert.equal((await redeem(proof)).status,401);
+  const res=await call('https://example.test/me',{method:'POST',headers:{Authorization:'Bearer '+me.key}});
+  assert.equal((await res.json()).name,'Charlie');
+});
 test('style sharing is opt-in and unpublishing is reversible',async t=>{
   const {call,request,db}=setup(t);
   const style={banner:'ember',effect:'glow',publish:true};

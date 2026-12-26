@@ -7,6 +7,7 @@ const json = (data,status=200) => Response.json(data,{status,headers:{'Cache-Con
 const error = (text,status=400) => json({error:text},status);
 const page = (heading,body) => new Response(`<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Overtime for Esplay</title>
 <style>body{background:#0b0b0b;color:#ddd;font:16px/1.6 system-ui;margin:8vh auto;padding:24px;max-width:680px}h1,h2{color:white;line-height:1.16}h1{font-size:38px;letter-spacing:-1.6px}h2{font-size:20px;margin-top:32px}a,b{color:#ff671e}code{user-select:all;word-break:break-all;background:#222;padding:12px;display:block}</style>
+<style>html{min-height:100%;background:radial-gradient(ellipse at top right,#411b0c,transparent 58%),#090909}body{border:1px solid #34312f;border-radius:14px;padding:clamp(22px,6vw,54px);box-shadow:0 40px 90px #0005;background:linear-gradient(125deg,#191919,#111)}body>b{font-size:13px;font-weight:900;letter-spacing:1.6px}h1{font-size:clamp(31px,6vw,46px);margin:20px 0}p{color:#c1c1c1}body>p:last-child{padding-top:18px;border-top:1px solid #333;margin:36px 0 0;font-size:13px}a{font-weight:650;text-underline-offset:3px}body:before{content:'';display:block;width:52px;height:4px;background:#ff5b00;margin-bottom:24px;transform:skew(-22deg)}@media(max-width:780px){body{margin:16px}}</style>
 <b>OVERTIME &nbsp; / &nbsp; ESPLAY</b><h1>${heading}</h1>${body}<p><a href="/privacy">Privacy</a> · <a href="https://github.com/HampusSE">HampusSE</a></p></html>`,{headers:{
   'Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
   'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'
@@ -23,10 +24,12 @@ const hash = async value => {
   return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
 };
 async function login(url,db) {
-  const q = url.searchParams, name = q.get('player');
+  const q = url.searchParams, name = q.get('player'), challenge=q.get('challenge');
+  if(!/^[a-f0-9]{64}$/.test(challenge)) return page('Verification failed','Open Community in Overtime and choose Verify with Steam.');
   if (!name || !/^[\p{L}\p{N}_. -]{1,40}$/u.test(name)) return page('Check your name','Enter your Esplay username in Overtime and try again.');
   const callback = new URL('/verified',url.origin);
   callback.searchParams.set('player',name);
+  callback.searchParams.set('challenge',challenge);
   if (url.pathname === '/login') {
     const params = new URLSearchParams({'openid.ns':ns,'openid.mode':'checkid_setup','openid.identity':select,'openid.claimed_id':select,'openid.realm':url.origin+'/','openid.return_to':callback.href});
     return Response.redirect(steam+'?'+params,302);
@@ -34,7 +37,7 @@ async function login(url,db) {
   const fail = () => page('Verification failed','Check your Esplay username and linked Steam account, then retry from Overtime.');
   const oid = key => q.get('openid.'+key);
   const identity = oid('claimed_id') || '';
-  const id = /^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/.exec(identity)?.[1];
+  const id = /^https?:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/.exec(identity)?.[1];
   const signed = oid('signed')?.split(',') || [];
   const nonce = oid('response_nonce') || '';
   const issued = Date.parse(nonce.slice(0,20));
@@ -49,14 +52,25 @@ async function login(url,db) {
   if (!profile.ok) return fail();
   const player = await profile.json();
   if (!player.steamid || String(BigInt(player.steamid)+76561197960265728n)!==id || !Number.isSafeInteger(player.id)) return fail();
-  const key = crypto.randomUUID()+crypto.randomUUID();
+  const ticket = crypto.randomUUID();
   const used = await db.prepare('INSERT OR IGNORE INTO nonces(nonce,created) VALUES (?,unixepoch())').bind(await hash(nonce)).run();
   if (!used.meta.changes) return fail();
   await db.batch([
     db.prepare('DELETE FROM nonces WHERE created<unixepoch()-600'),
-    db.prepare('INSERT INTO members(id,name,auth,expires) VALUES (?,?,?,unixepoch()+2592000) ON CONFLICT(id) DO UPDATE SET auth=excluded.auth,expires=excluded.expires,name=excluded.name').bind(player.id,player.username,await hash(key))
+    db.prepare('DELETE FROM grants WHERE expires<=unixepoch()'),
+    db.prepare('INSERT INTO grants(ticket,challenge,player,name,expires) VALUES (?,?,?,?,unixepoch()+120)').bind(await hash(ticket),challenge,player.id,player.username)
   ]);
-  return page('Steam verified','<p>Paste this private key into the Community tab in Overtime. Keep it secret. It expires in 30 days. Verifying again replaces this key.</p><code>'+key+'</code>');
+  return page('Steam verified','<p id="pair" data-ticket="'+ticket+'" data-challenge="'+challenge+'">Connecting Overtime in this browser… If this page stays open without a confirmation, restart verification from the extension.</p>');
+}
+async function connect(request,db) {
+  if(!request.headers.get('content-type')?.startsWith('application/json') || Number(request.headers.get('content-length'))>512)return error('Invalid request');
+  const data=await request.json().catch(()=>null);
+  if(!/^[a-f0-9-]{36}$/.test(data?.ticket) || !/^[a-f0-9-]{72}$/.test(data?.proof))return error('Invalid connection',400);
+  const grant=await db.prepare('DELETE FROM grants WHERE ticket=? AND challenge=? AND expires>unixepoch() RETURNING player,name').bind(await hash(data.ticket),await hash(data.proof)).first();
+  if(!grant)return error('This verification has expired. Open Overtime and try again.',401);
+  const key=crypto.randomUUID()+crypto.randomUUID();
+  await db.prepare('INSERT INTO members(id,name,auth,expires) VALUES (?,?,?,unixepoch()+2592000) ON CONFLICT(id) DO UPDATE SET auth=excluded.auth,expires=excluded.expires,name=excluded.name').bind(grant.player,grant.name,await hash(key)).run();
+  return json({name:grant.name,key});
 }
 export default {
   async fetch(request,{DB:db}) {
@@ -69,7 +83,7 @@ export default {
           return new Response(bytes,{headers:{'Content-Type':'image/gif','Cache-Control':'public,max-age=604800,immutable','X-Content-Type-Options':'nosniff'}});
         }
         if (path==='/privacy') return page('Privacy policy',privacy);
-        if (path==='/') return page('Overtime for Esplay','<p>Match form, map comparisons and a customizable interface for Esplay. An independent project by HampusSE. Not affiliated with Esplay, FACEIT or Valve.</p>');
+        if (path==='/') return page('Overtime for Esplay','<p>Check recent form, compare the map pool and see who you’ve played with before. Use the FACEIT-inspired desktop layout or keep Esplay’s original interface.</p><h2>Get started</h2><p>With Overtime installed, visit <a href="https://esplay.com/">Esplay</a>. Open the orange clock in your toolbar to choose a layout. In a match, click a player’s stat strip to see their recent results. Open Map comparison for both teams’ win rates and sample sizes.</p><h2>Make it yours</h2><p>Choose an accent and a banner under Style. Your choices stay local until you publish them. Only public contributions require verifying your linked account on Steam.</p><p>An independent project by HampusSE. Not affiliated with Esplay, FACEIT or Valve.</p>');
         if (path==='/login'||path==='/verified') return await login(url,db);
         if (path==='/styles') {
           const data = await db.prepare('SELECT name,banner,effect FROM members WHERE banner IS NOT NULL LIMIT 5000').all();
@@ -83,6 +97,7 @@ export default {
           return json((await db.prepare('SELECT r.id,m.name,r.message FROM replies r JOIN members m ON m.id=r.owner WHERE r.idea=? ORDER BY r.id DESC LIMIT 50').bind(Number(path.split('/')[2])).all()).results.reverse());
         }
       }
+      if(request.method==='POST' && path==='/connect')return await connect(request,db);
       if (request.method!=='POST' || !['/me','/style','/remove','/idea','/reply','/vote'].includes(path)) return error('Unknown route',404);
       const token = request.headers.get('authorization') || '';
       if (!/^Bearer [a-f0-9-]{72}$/.test(token)) return error('Connect Steam first.',401);

@@ -92,7 +92,16 @@
     socialTrigger?.focus({preventScroll:true});
   }
   document.addEventListener('keydown', e => {
+    if (nav && e.key==='Escape' && e.target.closest?.('[data-fo-role=search]')){
+      e.preventDefault();
+      e.target.blur();
+      requestAnimationFrame(()=> $('[data-fo-role=search] button')?.focus({preventScroll:true}));
+      return;
+    }
     if (drawer && e.key === 'Escape' && !$('[role="dialog"],[role="menu"]')) dismiss();
+  });
+  document.addEventListener('focusin', e=>{
+    if(drawer && e.target.matches('[data-fo-role=search] input'))toggleDrawer('');
   });
   document.addEventListener('pointerdown', e => {
     if (!drawer || nav.contains(e.target) || drawerClose.contains(e.target) ||

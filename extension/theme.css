@@ -65,7 +65,26 @@ html[data-fo-shell]{--topbar-height:0px;--fo-width:224px;--fo-edge:calc(var(--fo
 [data-fo-shell] [data-fo-role=toolbar]{gap:3px;padding:0;justify-content:flex-end;min-width:0}
 [data-fo-shell] [data-fo-role=toolbar] button:not([data-fo-role=account]){box-shadow:none;border:0;background-color:transparent;color:#aaa;border-radius:5px}
 [data-fo-shell] [data-fo-role=toolbar] button:hover{background:#292929;color:white}
-[data-fo-shell] [data-fo-role=search]:has(input){position:absolute;inset:8px auto auto 8px;width:320px;z-index:42;background:#121212}
+[data-fo-shell] [data-fo-role=search]:has(input){width:32px;flex-shrink:0;transition:none;z-index:42}
+[data-fo-shell] [data-fo-role=search]:has(input)::before{
+ content:"";position:fixed;inset:0;background:#030303b5;backdrop-filter:blur(4px);cursor:default}
+[data-fo-shell] [data-fo-role=search]:has(input)>div{
+ position:fixed;inset:clamp(34px,12vh,130px) auto auto 50%;transform:translateX(-50%);
+ width:min(580px,88vw);padding:10px;background:#151515;box-shadow:0 24px 80px #000b;border:1px solid #373737;
+ border-radius:12px;z-index:1;max-height:78dvh;overflow-y:auto;overscroll-behavior:contain}
+[data-fo-shell] [data-fo-role=search] .textfield{
+ height:50px;gap:8px;padding:0 10px 0 14px;border:1px solid #424242;border-radius:7px;
+ background:#202020;color:#b9b9b9}
+[data-fo-shell] [data-fo-role=search] .textfield:focus-within{border-color:var(--fo-accent)}
+[data-fo-shell] [data-fo-role=search] .textfield::after{
+ content:"Esc";color:#bbb;font-size:11px;border:1px solid #494949;border-radius:4px;padding:3px 7px;pointer-events:none}
+[data-fo-shell] [data-fo-role=search] input{outline:none!important;color:#fff;font-size:16px;min-width:0}
+[data-fo-shell] [data-fo-role=search] .slide-in-from-top-2{
+ position:static;transform:none;translate:none;animation:none;width:100%;margin-top:8px;
+ max-height:none;overflow:visible;padding:0;border:0;background:transparent;box-shadow:none}
+[data-fo-shell] [data-fo-role=search] .slide-in-from-top-2 .cursor-pointer{
+ min-height:48px;gap:10px;padding-inline:12px;border-radius:6px}
+[data-fo-shell] [data-fo-role=search] .slide-in-from-top-2 .uppercase{padding:10px 12px;color:#aaa;letter-spacing:1px}
 [data-fo-shell] [data-fo-role=toolbar]>[role=group]:not(:empty){position:fixed;top:12px;left:calc(var(--fo-edge) + 8px);background:#242424;border-radius:6px}
 [data-fo-shell] [data-fo-role=party]>button{padding:0 3px;height:32px}
 [data-fo-shell] [data-fo-role=party]>button>svg{display:none}

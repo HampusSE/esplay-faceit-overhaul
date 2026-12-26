@@ -58,9 +58,12 @@ function appearance(){
   }
   toggle('cosmetics',13);
   toggle('community',14);
-  main.append(el('p','',prefs.lang==='sv'||(prefs.lang==='auto'&&prefs.siteLanguage==='sv')?
-    'Stilen visas lokalt. Publicera under Community om du vill dela den.':
-    'Your style stays on this device until you publish it under Community.'));
+  main.append(el('p','',({
+    sv:'Stilen visas lokalt. Publicera under Community om du vill dela den.',
+    no:'Stilen vises bare på denne enheten til du deler den under Fellesskap.',
+    da:'Stilen vises kun på denne enhed, indtil du deler den under Fællesskab.',
+    fi:'Tyylisi näkyy vain tällä laitteella, kunnes jaat sen Yhteisö-välilehdellä.'
+  })[prefs.lang==='auto'?prefs.siteLanguage:prefs.lang] || 'Your style stays on this device until you publish it under Community.'));
 }
 function layout(){
   toggle('enabled',1);
@@ -77,7 +80,7 @@ function layout(){
   main.append(el('h3','',t(30)),palette,el('h3','',t(11)));
   toggle('gifs',12);toggle('steam',34);toggle('notices',15);
   const details=el('details');
-  details.append(el('summary','',t(39)+' · '+version),el('p','',[t(1),t(3),t(8),t(13)].join(' · ')));
+  details.append(el('summary','',t(39)+' · '+version),el('p','',Overtime.updates(prefs.lang==='auto'?prefs.siteLanguage:prefs.lang)));
   if(prefs.gifLinks.length) details.append(btn(t(73)+' GIFs',async()=>{await save('gifLinks',[]);render()}));
   main.append(details);
   const link=el('a','','Esplay ↗');link.href='https://esplay.com/';link.target='_blank';link.rel='noreferrer';
@@ -92,23 +95,25 @@ function stats(){
   username();
   main.append(el('p','',t(10)+' · '+t(20)+' 30 '+t(21).toLowerCase()));
 }
-const write=(route,body,token)=>send({type:'write',route,body,token});
+const write=(route,body)=>send({type:'write',route,body});
 const read=route=>send({type:'read',route});
 function community(){
-  const connected=prefs.session && prefs.member;
+  const connected=prefs.session && prefs.member && prefs.sessionExpiry>Date.now();
   if(!connected) {
     username();
-    const key=input('Steam · Overtime','', 'password');
+    const lang=prefs.lang==='auto'?prefs.siteLanguage:prefs.lang;
+    main.append(el('p','',({
+      sv:'Verifiera bara om du vill dela en stil, skriva eller rösta. Efter att du godkänt på Steam ansluts Overtime automatiskt.',
+      no:'Bekreft bare for å dele en stil, skrive eller stemme. Overtime kobles til når du godkjenner på Steam.',
+      da:'Bekræft kun for at dele en stil, skrive eller stemme. Overtime forbinder automatisk efter godkendelse på Steam.',
+      fi:'Vahvistusta tarvitaan vain tyylin jakamiseen, kirjoittamiseen ja äänestämiseen. Yhteys muodostetaan automaattisesti Steamissa hyväksymisen jälkeen.'
+    })[lang] || 'Only sharing, posting and voting need verification. Approve on Steam to connect Overtime automatically.'));
     const actions=el('div','actions');
     actions.append(btn(t(50),async()=>{
       if(!prefs.name)return notify(t(18));
-      await chrome.tabs.create({url:origin+'/login?player='+encodeURIComponent(prefs.name)});
+      await send({type:'verify',name:prefs.name});
     },'main'));
-    main.append(actions,el('p','',t(50)+' → '+t(63)+' → '+t(51)),key,btn(t(51),async()=>{
-      const me=await write('/me',{},key.value.trim());
-      await save('session',key.value.trim());await save('member',me.name);await save('name',me.name);
-      render();
-    }));
+    main.append(actions);
   } else {
     main.append(el('b','',prefs.member+' · '+t(74)));
     const actions=el('div','actions');
@@ -120,7 +125,7 @@ function community(){
       },publish?'main':''));
     }
     const disconnect=async()=>{
-      await chrome.storage.local.remove(['member','session','votes']);
+      await chrome.storage.local.remove(['member','session','sessionExpiry','votes']);
       prefs.member='';prefs.session='';prefs.votes=[];render();
     };
     actions.append(btn(t(70),disconnect),btn(t(71),async()=>{
@@ -161,6 +166,7 @@ function community(){
   }).catch(err=>board.append(el('p','',err.message)));
 }
 function render(){
+  document.documentElement.lang=prefs.lang==='auto'?prefs.siteLanguage:prefs.lang;
   t=translator(prefs.lang==='auto'?prefs.siteLanguage:prefs.lang);
   main.replaceChildren();nav.replaceChildren();notify();
   document.documentElement.style.setProperty('--accent',prefs.accent||'#ff5b0a');
@@ -172,7 +178,7 @@ function render(){
   [layout,stats,appearance,community][page]();
   main.scrollTop=0;
 }
-chrome.storage.local.get({...defaults,siteLanguage:'en',votes:[],session:'',member:''}).then(data=>{
+chrome.storage.local.get({...defaults,siteLanguage:'en',votes:[],session:'',sessionExpiry:0,member:''}).then(data=>{
   prefs=data;
   const lang=$('#lang');
   lang.value=prefs.lang;
