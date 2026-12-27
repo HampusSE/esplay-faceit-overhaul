@@ -29,3 +29,15 @@ test('the public homepage links to the correct store item without scripts', asyn
   assert.ok(html.includes('rel="canonical" href="https://overtime-esplay.seeberghampus.workers.dev/"'));
   assert.doesNotMatch(html, /noindex|<script/i);
 });
+
+test('the sitemap lists just the canonical Overtime homepage', async () => {
+  const response = await get('/sitemap.xml');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('Content-Type'), /^application\/xml/);
+  const xml = await response.text();
+  assert.deepEqual(xml.match(/<loc>[^<]+<\/loc>/g), ['<loc>https://overtime-esplay.seeberghampus.workers.dev/</loc>']);
+  const head = await get('/sitemap.xml', { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.equal(head.body, null);
+  assert.equal((await get('/sitemap.xml', { method: 'POST' })).status, 405);
+});

@@ -1,5 +1,5 @@
 import reactions from './reactions.js';
-import home from './home.js';
+import home, { sitemap } from './home.js';
 
 const html = body => new Response(body,{headers:{
   'Content-Type':'text/html;charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
@@ -18,6 +18,7 @@ const privacy = `<p>Overtime for Esplay 1.1.0 · 27 December 2026</p>
 export default {
   fetch(request) {
     const {pathname}=new URL(request.url);
+    if (pathname === '/sitemap.xml' && ['GET', 'HEAD'].includes(request.method)) return sitemap(request.method);
     if(request.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET'}});
     if(pathname==='/privacy')return page('Privacy policy',privacy);
     if(pathname==='/')return html(home);

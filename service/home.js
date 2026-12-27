@@ -113,3 +113,18 @@ export default `<!doctype html>
   </footer>
 </body>
 </html>`;
+
+export function sitemap(method) {
+  const document = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://overtime-esplay.seeberghampus.workers.dev/</loc></url>
+</urlset>
+`;
+  return new Response(method === 'HEAD' ? null : document, {
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
+}
