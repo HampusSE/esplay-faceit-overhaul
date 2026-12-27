@@ -1,10 +1,10 @@
-[![Overtime for Esplay](store/promo-wide.png)](https://chromewebstore.google.com/detail/pphgkhnfckbojdlagldclglaokjhhmlg)
-
 # Overtime for Esplay
 
-Open a CS2 match on Esplay and compare both teams before the first ban. Keep the original scoreboard or turn on the FACEIT-inspired desktop sidebar.
+Overtime is a Chrome extension for CS2 player stats on Esplay. Open a player’s stat line to compare their last 5, 10 or 30 matches. Check FACEIT Elo and both teams’ map win rates before the veto.
 
-[Chrome Web Store](https://chromewebstore.google.com/detail/pphgkhnfckbojdlagldclglaokjhhmlg) · [Download Overtime 1.1.0 (.zip)](https://github.com/HampusSE/esplay-faceit-overhaul/releases/download/v1.1.0/Overtime-1.1.0.zip) · [På svenska](#svenska) · [Privacy](PRIVACY.md)
+**[Install Overtime from the Chrome Web Store](https://chromewebstore.google.com/detail/pphgkhnfckbojdlagldclglaokjhhmlg)** · [Download 1.1.0 (.zip)](https://github.com/HampusSE/esplay-faceit-overhaul/releases/download/v1.1.0/Overtime-1.1.0.zip) · [På svenska](#svenska) · [Privacy](PRIVACY.md)
+
+[![Overtime for Esplay](store/promo-wide.png)](https://chromewebstore.google.com/detail/pphgkhnfckbojdlagldclglaokjhhmlg)
 
 ## Install in Chrome or Brave
 
@@ -12,7 +12,11 @@ Install from the Chrome Web Store for automatic updates. The store may show the 
 
 1. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave. Disable any other copy of Overtime.
 2. Enable **Developer mode**, choose **Load unpacked** and select the extracted folder containing `manifest.json`. Keep that folder in place. No build step is needed.
-3. Reload [Esplay](https://esplay.com/). Open Overtime from the browser toolbar to pick a layout or enter your Esplay name under **Stats** for previous encounters.
+3. Reload [Esplay](https://esplay.com/) and open a match. To see previous encounters, enter your Esplay username under **Stats** in the toolbar popup.
+
+## Can I keep the original Esplay layout?
+
+Yes. Choose **Layout → Original** to keep Esplay’s navigation. Switch to **FACEIT Overhaul** for the sidebar and keyboard shortcuts. Both layouts keep the player and map tools. The changes apply to the Esplay website.
 
 | Desktop layout | Player form |
 | --- | --- |
@@ -22,9 +26,9 @@ Install from the Chrome Web Store for automatic updates. The store may show the 
 | [![Map comparison with sample teams](store/03-veto.png)](store/03-veto.png) | [![Original scoreboard and layout switch](store/04-controls.png)](store/04-controls.png) |
 | Track bans and compare the number of results behind each percentage. Drag or resize the panel to keep the veto visible. | Keep Esplay's navigation while using the same stats. Optional FACEIT cards on Steam profiles are off by default. |
 
-For demo analysis, [Scout for Esplay](https://github.com/HampusSE/esplay-scout) works alongside either layout.
+[Scout for Esplay](https://github.com/HampusSE/esplay-scout) works alongside either layout if you want to review opening positions in your CS2 demos.
 
-## Reading the numbers
+## How the map stats work
 
 Each player contributes up to 30 unique scored matches. K/D and K/R use total kills divided by total deaths and rounds respectively. Esplay Elo changes need a complete set of changes. FACEIT Elo uses matched profiles only.
 
@@ -32,7 +36,13 @@ For each team, shared matches count once. Games where teammates faced each other
 
 ## Svenska
 
-Installera via Chrome Web Store eller packa upp ZIP-filen och välj mappen med `manifest.json` via **Läs in opaketerat tillägg** i Chrome eller Brave. Ladda om Esplay. Välj utseende under **Layout** och ange ditt användarnamn under **Statistik** för att se tidigare möten. Du behöver inget separat konto.
+**[Installera Overtime för Esplay](https://chromewebstore.google.com/detail/pphgkhnfckbojdlagldclglaokjhhmlg?hl=sv)** i Chrome eller Brave och ladda om matchlobbyn. Tillägget visar CS2-statistik, tidigare möten och FACEIT Elo direkt på Esplay. Under granskningen kan butiken visa en äldre version.
+
+- **Hur är formen?** Klicka på statistiken under ett spelarnamn. Växla mellan 5, 10 och 30 matcher för att se vinster, K/D och förändringen i Elo på Esplay.
+- **Vilka kartor är kvar?** Öppna **Kartjämförelse** under kartvalet. Om fem lagkamrater vann samma match räknas den en gång.
+- **Vill du behålla Esplays utseende?** Välj **Layout → Original**. Du kan även välja **FACEIT Overhaul** för att få sidomenyn.
+
+För att se tidigare möten anger du ditt användarnamn på Esplay under **Statistik**. Du behöver inget separat konto.
 
 ## Development
 
