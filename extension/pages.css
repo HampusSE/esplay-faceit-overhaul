@@ -19,7 +19,7 @@
 #fo-home{display:grid;grid-template-columns:2fr 1fr;width:min(1230px,100% - 64px);margin:32px auto;background:#080808;border:1px solid #282828;border-radius:16px;overflow:hidden;font-family:var(--font-sans);color:#eee}
 .fo-games,.fo-ranks{min-width:0;padding:24px}
 .fo-games{background:#121212}
-.fo-info{display:flex;align-items:center;gap:16px;min-height:40px;margin-bottom:16px}
+.fo-info{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .fo-info>span:not([hidden]){display:inline-flex;align-items:center;gap:9px;padding:8px 10px;background:#1e1e1e;border-radius:6px;min-height:40px}
 .fo-info small{color:#b6b6b6;font-size:10px;text-transform:uppercase;letter-spacing:1.2px}
 .fo-info b{font-size:15px;white-space:nowrap}
@@ -131,3 +131,32 @@
  [data-fo-shell][data-fo-page=match] .root-outlet .font-teko.tabular-nums[class*="64px"]{font-size:34px}
  [data-fo-shell][data-fo-page=match] .root-outlet .font-teko.truncate{font-size:14px}
 }
+
+/* Keep the site controls and live queue numbers. The shortcuts share one visual hierarchy. */
+[data-fo-shell] [data-fo-role=hero]{min-height:210px}
+[data-fo-shell] [data-fo-role=hero] h1>div:first-child{font-size:clamp(28px,2.6vw,42px);letter-spacing:-.045em;line-height:1.12}
+[data-fo-shell] [data-fo-role=hero]>video+div{background:linear-gradient(100deg,#0b0c0ffd 2%,#0b0c0fe0 37%,#10101344),linear-gradient(0deg,#07070799,transparent 70%)}
+[data-fo-shell] [data-fo-role=hero]:has(h2) h2~.my-1:has(>div>span){display:none}
+#fo-home{gap:14px;padding:0;border:0;background:none;margin-block:22px;border-radius:0}
+.fo-games,.fo-ranks{background:#131417;border:1px solid #ffffff10;border-radius:13px}
+.fo-info>span:not([hidden]){background:none;padding:0 6px;min-height:27px}
+.fo-info>span:not([hidden]):first-child:before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:#61dba3;box-shadow:0 0 0 4px #61dba316}
+.fo-info small{color:#b4b6bd;font-weight:620;letter-spacing:.6px}
+.fo-info:has(>span[hidden]+span[hidden]){display:none}
+.fo-card{--art:var(--fo-accent);background:#1b1c20;border:1px solid #ffffff10;border-radius:10px}
+.fo-card:nth-child(2){--art:#37c68a}
+.fo-card:nth-child(3){--art:#ffb64f}
+.fo-card:hover{border-color:color-mix(in srgb,var(--art) 48%,transparent);background:#25262a}
+.fo-card .fo-art{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--art) 34%,#141518),transparent 80%),#17181c;
+ height:clamp(155px,14vw,230px);overflow:hidden}
+.fo-art:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(124deg,transparent 0 14px,#ffffff08 14px 15px);mask-image:linear-gradient(to top,black,transparent)}
+.fo-art img{width:62%;max-width:156px}
+.fo-card>span{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;padding:9px clamp(9px,1vw,17px);min-height:56px;
+ font-size:clamp(12px,1vw,15px);font-weight:680;overflow-wrap:anywhere;border-top:1px solid #ffffff0d}
+.fo-card>span .fo-icon{color:var(--art)}
+.fo-rank-head strong{font-weight:720}
+.fo-score:nth-child(2)>span:first-child{color:#ffbc58;font-weight:750}
+.fo-score:not(.fo-score-labels){border-color:#ffffff0a}
+.fo-score:not(.fo-score-labels)>span:last-child{font-weight:650}
+[data-fo-role=slots]>.group{background:linear-gradient(168deg,#1c1e22,#121315);border-color:#ffffff18;border-radius:11px}
+[data-fo-role=slots]>.group:nth-child(3){border-color:color-mix(in srgb,var(--fo-accent) 50%,transparent);box-shadow:inset 0 -35px 75px color-mix(in srgb,var(--fo-accent) 10%,transparent)}

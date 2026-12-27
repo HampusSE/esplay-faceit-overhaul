@@ -32,10 +32,19 @@ async function smoke() {
     await pop.setViewportSize({width:386,height:600});
     await pop.goto(new URL('/popup.html',worker.url()).href);
     const layout=pop.locator('#enabled');
+    await pop.locator('#gifs').waitFor();
+    assert.equal(await pop.locator('[aria-label="Community"]').count(),0);
     await layout.click();
     await p.waitForSelector('#fo-sidebar',{state:'detached'});
     await layout.click();
     await p.waitForSelector('#fo-sidebar');
+    await p.bringToFront();
+    await p.keyboard.press('Alt+j');
+    await p.locator('#fo-jump input').fill('ladder');
+    assert.equal(await p.locator('#fo-jump a').count(),1);
+    await p.keyboard.press('ArrowDown');
+    await p.keyboard.press('Escape');
+    await p.locator('#fo-jump').waitFor({state:'detached'});
     await p.locator('[data-drawer=events]').click();
     await p.waitForSelector('[data-fo-role=events]',{state:'visible'});
     await p.keyboard.press('Escape');
@@ -59,7 +68,7 @@ async function smoke() {
     await field.waitFor({state:'detached'});
     for (const lang of ['sv','en','fi','no','da']){
       await pop.locator('#lang').selectOption(lang);
-      assert.equal(await pop.locator('nav button').count(),4);
+      assert.equal(await pop.locator('nav button').count(),3);
       assert.ok(await pop.locator('nav').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
     }
     await pop.locator('#lang').selectOption('auto');
@@ -84,6 +93,13 @@ async function smoke() {
     await checkRows();
     await p.locator('.hs-stat').first().click();
     await p.waitForSelector('.hs-panel .hs-metrics');
+    await p.locator('[data-period="5"]').click();
+    assert.equal(await p.locator('.hs-games a').count(),5);
+    await p.locator('[data-period="10"]').click();
+    assert.equal(await p.locator('.hs-games a').count(),10);
+    await p.keyboard.press('Escape');
+    await p.locator('#hs-overview .hs-compare').click();
+    await p.locator('.hs-sides .hs-side').nth(1).waitFor();
     await p.keyboard.press('Escape');
     await p.locator('#hs-radar').click();
     await p.waitForSelector('.hs-panel canvas');
@@ -106,7 +122,8 @@ async function smoke() {
     await layout.click();
     await p.waitForSelector('#fo-sidebar',{state:'detached'});
     await p.waitForSelector('.hs-stat b');
-    await p.waitForSelector('#hs-radar.hs-inline');
+    await p.waitForSelector('#hs-overview #hs-radar.hs-inline');
+    assert.equal(await p.locator('#hs-overview button').count(),1);
     await checkRows();
     await p.locator('#hs-radar').click();
     await p.waitForSelector('.hs-panel canvas');

@@ -1,10 +1,10 @@
 (() => {
-  const {origin,el,send,defaults,translator}=Overtime;
+  const {origin,el,defaults,translator}=Overtime;
   const version=chrome.runtime.getManifest().version;
   const qs=(s,n=document)=>n?.querySelector(s);
   const all=(s,n=document)=>[...n.querySelectorAll(s)];
   const saved=new Set(),styles=new Map();
-  let prefs,t,language,timer,picker,detected='',lastMenu='',styleGeneration=0;
+  let prefs,t,language,timer,picker,detected='',lastMenu='';
   const changed=(node,name,value)=>{if(node && node.dataset[name]!==value)node.dataset[name]=value};
   const getLang=()=>{
     const title=qs('.root-topbar a[href="/tournaments"]')?.textContent.toLowerCase().trim()||'';
@@ -111,15 +111,9 @@
     delete n.dataset.hsEffect;delete n.dataset.hsOwner;delete n.dataset.hsBanner;
     n.classList.remove('hs-cover');saved.delete(n);
   }
-  async function loadStyles(){
-    const generation=++styleGeneration;
+  function loadStyles(){
     styles.clear();saved.forEach(clearStyle);
     if(!prefs.cosmetics)return;
-    if(prefs.community) {
-      const list=await send({type:'styles'}).catch(()=>[]);
-      if(generation!==styleGeneration)return;
-      for(const row of list)styles.set(row.name.toLowerCase(),row);
-    }
     if(prefs.name)styles.set(prefs.name.toLowerCase(),{banner:prefs.banner,effect:prefs.effect});
     decorate();
   }

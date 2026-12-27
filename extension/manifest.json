@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Overtime for Esplay | FACEIT Overhaul & Stats",
-  "description": "Player form, map comparisons, encounters and custom styles on Esplay. Switch between original and FACEIT-inspired layouts.",
-  "version": "1.0.4",
+  "name": "__MSG_OvertimeTitle__",
+  "description": "__MSG_OvertimeSummary__",
+  "version": "1.1.0",
   "minimum_chrome_version": "120",
   "permissions": [
     "storage"
@@ -18,11 +18,6 @@
     "default_title": "Overtime for Esplay"
   },
   "content_scripts": [
-    {
-      "matches": ["https://overtime-esplay.seeberghampus.workers.dev/verified*"],
-      "js": ["connect.js"],
-      "run_at": "document_idle"
-    },
     {
       "matches": [
         "https://esplay.com/*",
@@ -70,11 +65,10 @@
   ],
   "short_name": "Overtime",
   "host_permissions": [
-    "https://www.faceit.com/*",
-    "https://overtime-esplay.seeberghampus.workers.dev/*"
+    "https://www.faceit.com/*"
   ],
   "background": {
     "service_worker": "background.js"
-  }
+  },
+  "default_locale": "en"
 }
-

@@ -1,4 +1,4 @@
-const {origin, send, el, translator, defaults} = Overtime;
+const {el, translator, defaults} = Overtime;
 const $=s=>document.querySelector(s), main=$('main'),nav=$('nav'),statusBox=$('#status');
 let prefs,t,page=0;
 const version = chrome.runtime.getManifest().version;
@@ -24,7 +24,6 @@ function toggle(key,label,where=main) {
   input.checked=prefs[key];
   input.onchange=async()=>{
     await save(key,input.checked);
-    if(key==='enabled') render();
   };
   box.append(input);where.append(box);
 }
@@ -57,16 +56,27 @@ function appearance(){
     row.append(select);main.append(row);
   }
   toggle('cosmetics',13);
-  toggle('community',14);
-  main.append(el('p','',({
-    sv:'Stilen visas lokalt. Publicera under Community om du vill dela den.',
-    no:'Stilen vises bare på denne enheten til du deler den under Fellesskap.',
-    da:'Stilen vises kun på denne enhed, indtil du deler den under Fællesskab.',
-    fi:'Tyylisi näkyy vain tällä laitteella, kunnes jaat sen Yhteisö-välilehdellä.'
-  })[prefs.lang==='auto'?prefs.siteLanguage:prefs.lang] || 'Your style stays on this device until you publish it under Community.'));
+  main.append(el('p','',Overtime.label(document.documentElement.lang,'local')));
 }
 function layout(){
-  toggle('enabled',1);
+  const switcher=el('label','layout-choice');
+  const layoutToggle=el('input');layoutToggle.type='checkbox';layoutToggle.id='enabled';layoutToggle.checked=prefs.enabled;
+  layoutToggle.setAttribute('role','switch');layoutToggle.setAttribute('aria-label',t(1));
+  layoutToggle.onchange=async()=>{await save('enabled',layoutToggle.checked);render();$('#enabled').focus({preventScroll:true})};
+  switcher.append(layoutToggle);
+  for(const on of [false,true]){
+    const choice=el('span','layout-option',on?t(1):t(31));
+    choice.onclick=event=>{
+      event.preventDefault();
+      if(on!==layoutToggle.checked)layoutToggle.click();
+    };
+    const thumbnail=el('span',on?'desktop':'native');
+    thumbnail.setAttribute('aria-hidden','true');
+    thumbnail.append(el('i'),el('i'),el('i'),el('i'));
+    choice.prepend(thumbnail);
+    switcher.append(choice);
+  }
+  main.append(switcher,el('p','hint',Overtime.label(document.documentElement.lang,'both')));
   const palette=el('div','palette');
   for(const color of ['#ff5500','#ff3968','#b081ff','#569aff','#13bfa3','#a3e635']){
     const b=btn('',async()=>{await save('accent',color);render()});
@@ -95,100 +105,20 @@ function stats(){
   username();
   main.append(el('p','',t(10)+' · '+t(20)+' 30 '+t(21).toLowerCase()));
 }
-const write=(route,body)=>send({type:'write',route,body});
-const read=route=>send({type:'read',route});
-function community(){
-  const connected=prefs.session && prefs.member && prefs.sessionExpiry>Date.now();
-  if(!connected) {
-    username();
-    const lang=prefs.lang==='auto'?prefs.siteLanguage:prefs.lang;
-    main.append(el('p','',({
-      sv:'Verifiera bara om du vill dela en stil, skriva eller rösta. Efter att du godkänt på Steam ansluts Overtime automatiskt.',
-      no:'Bekreft bare for å dele en stil, skrive eller stemme. Overtime kobles til når du godkjenner på Steam.',
-      da:'Bekræft kun for at dele en stil, skrive eller stemme. Overtime forbinder automatisk efter godkendelse på Steam.',
-      fi:'Vahvistusta tarvitaan vain tyylin jakamiseen, kirjoittamiseen ja äänestämiseen. Yhteys muodostetaan automaattisesti Steamissa hyväksymisen jälkeen.'
-    })[lang] || 'Only sharing, posting and voting need verification. Approve on Steam to connect Overtime automatically.'));
-    const actions=el('div','actions');
-    actions.append(btn(t(50),async()=>{
-      if(!prefs.name)return notify(t(18));
-      await send({type:'verify',name:prefs.name});
-    },'main'));
-    main.append(actions);
-  } else {
-    main.append(el('b','',prefs.member+' · '+t(74)));
-    const actions=el('div','actions');
-    for(const publish of [true,false]){
-      const label=t(publish?48:49);
-      actions.append(btn(label,async()=>{
-        await write('/style',{publish,banner:prefs.banner,effect:prefs.effect});
-        notify('✓ '+label+' · '+prefs.member);
-      },publish?'main':''));
-    }
-    const disconnect=async()=>{
-      await chrome.storage.local.remove(['member','session','sessionExpiry','votes']);
-      prefs.member='';prefs.session='';prefs.votes=[];render();
-    };
-    actions.append(btn(t(70),disconnect),btn(t(71),async()=>{
-      if(!confirm(t(71)+'?'))return;
-      await write('/remove');await disconnect();
-    },'warn'));
-    main.append(actions);
-  }
-  main.append(el('h3','',t(66)));
-  if(connected){
-    const proposal=input(t(46));proposal.maxLength=320;
-    main.append(proposal,btn(t(46),async()=>{
-      await write('/idea',{message:proposal.value});render();
-    },'main'));
-  }
-  const board=el('div');main.append(board);
-  Promise.all([read('/board'),connected?write('/me'):null]).then(([ideas,me])=>{
-    if(!board.isConnected)return;
-    if(Array.isArray(me?.votes))prefs.votes=me.votes;
-    if(!ideas.length)board.append(el('p','',t(45)));
-    for(const idea of ideas) {
-      const article=el('article');
-      const actions=el('div','actions'), voted=prefs.votes.includes(idea.id);
-      article.append(el('b','',idea.name),el('p','',idea.message),actions);
-      if(connected)actions.append(btn('▲ '+idea.votes+' · '+t(voted?69:68),async()=>{
-        await write('/vote',{idea:idea.id,vote:!voted});
-        render();
-      }));
-      else actions.append(el('span','','▲ '+idea.votes));
-      const thread=el('div');article.append(thread);
-      actions.append(btn(t(47)+' · '+idea.comments,async()=>{
-        if(thread.childNodes.length){thread.replaceChildren();return}
-        for(const reply of await read('/replies/'+idea.id))thread.append(el('b','',reply.name),el('p','',reply.message));
-        if(connected){
-          const comment=input(t(47));comment.maxLength=320;
-          thread.append(comment,btn(t(64),async()=>{await write('/reply',{idea:idea.id,message:comment.value});render()}));
-        }else if(!idea.comments)thread.append(el('p','',t(45)));
-      }));
-      board.append(article);
-    }
-  }).catch(err=>board.append(el('p','',err.message)));
-}
 function render(){
   document.documentElement.lang=prefs.lang==='auto'?prefs.siteLanguage:prefs.lang;
   t=translator(prefs.lang==='auto'?prefs.siteLanguage:prefs.lang);
   main.replaceChildren();nav.replaceChildren();notify();
   document.documentElement.style.setProperty('--accent',prefs.accent||'#ff5b0a');
   $('footer a').textContent=t(72);
-  for(const [i,l] of [0,33,16,17].entries()) {
+  for(const [i,l] of [0,33,16].entries()) {
     const tab=btn(t(l),()=>{page=i;render()});
     tab.setAttribute('aria-pressed',String(page===i));nav.append(tab);
   }
-  [layout,stats,appearance,community][page]();
+  [layout,stats,appearance][page]();
   main.scrollTop=0;
 }
-chrome.storage.onChanged.addListener((changes,area)=>{
-  if(!prefs || area!=='local' || !changes.session)return;
-  for(const key of ['session','sessionExpiry','member','name','votes']){
-    if(changes[key])prefs[key]=changes[key].newValue??(key==='votes'?[]:'');
-  }
-  if(page===3)render();
-});
-chrome.storage.local.get({...defaults,siteLanguage:'en',votes:[],session:'',sessionExpiry:0,member:''}).then(data=>{
+chrome.storage.local.get({...defaults,siteLanguage:'en'}).then(data=>{
   prefs=data;
   const lang=$('#lang');
   lang.value=prefs.lang;

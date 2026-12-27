@@ -1,0 +1,11 @@
+Jämför lagen direkt i matchlobbyn på Esplay. Se vilka som har spelat ihop, hur det har gått för varje spelare och vilka kartor som återstår.
+
+Öppna en spelare och växla mellan de senaste 5, 10 och 30 matcherna. Se vinster, snittantal kills, K/D, K/R och förändringen i Elo på Esplay. Ange ditt användarnamn under Statistik för att hitta tidigare möten.
+
+Inför kartvalet ser du lagens vinstprocent, antalet matcher bakom siffrorna och vilka kartor som valts bort. Har fem lagkamrater vunnit samma match räknas den en gång.
+
+Behåll Esplays vanliga utseende eller välj den FACEIT-inspirerade sidomenyn. Tryck Alt+J i sidomenyn för att hitta matchmaking, ligor och turneringar. Matchverktygen fungerar i båda lägena.
+
+Overtime kräver ingen separat inloggning. Du kan stänga av FACEIT-statistik eller visa FACEIT-länkar på Steam-profiler. Inställningarna sparas i webbläsaren.
+
+Ett fristående tillägg av Hampus Seeberg utan koppling till Esplay, FACEIT eller Valve.

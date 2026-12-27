@@ -18,6 +18,11 @@
     return node;
   };
   const svgPaths = {
+    matchmaking:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M2 12h5m10 0h5M12 2v5m0 10v5M10 12h4',
+    ladders:'M6 3v18M18 3v18M6 6h12M6 12h12M6 18h12',
+    tournaments:'M6 3h12v5a6 6 0 0 1-12 0V3m6 11v6M7 21h10M6 5H2v1q0 6 6 6m10-7h4v1q0 6-6 6',
+    '#gathers':'M2 20v-1a6 6 0 0 1 12 0v1M8 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8m8 5h6m-3-3v6',
+    jump:'M3 5h18M3 12h10M3 19h8m5-4 4 4-4 4m-3-4h7',
     friends:'M2 19v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3.5 3.5 0 0 1 0 6.5M18 13a4 4 0 0 1 4 4v2',
     ranking:'M3 3v17h18M6 14l5-6 4 4 6-7',
     levels:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6M9 12h6M12 9v6',
@@ -67,6 +72,7 @@
     }
   }
   function closeLayout() {
+    $('#fo-jump')?.remove();
     clearHome();
     nav?.remove();
     drawerClose?.remove();
@@ -149,12 +155,68 @@
     btn.onclick = () => toggleDrawer(name,btn);
     return btn;
   }
+  function quickJump(){
+    if(!nav || $('#fo-jump') || $('dialog[open],[role=dialog],[role=menu],[data-fo-role=search] input'))return;
+    dismiss();
+    const modal=own(create('dialog'));
+    modal.id='fo-jump';
+    const prompt=local('Gå till','Jump to');
+    modal.setAttribute('aria-label',prompt);
+    const top=create('div');
+    const input=create('input');
+    input.type='search';input.autocomplete='off';
+    input.placeholder=local('Sök bland sidor','Search pages');
+    input.setAttribute('aria-label',prompt);
+    const close=create('button','','Esc');
+    close.type='button';close.onclick=()=>modal.close();
+    top.append(icon('jump'),input,close);
+    const list=create('nav');
+    list.setAttribute('aria-label',prompt);
+    const targets=all('a.fo-item',nav).map(a=>[a.getAttribute('href'),$('.fo-label',a).firstChild.textContent]);
+    targets.unshift(['/',local('Startsida','Home')]);
+    function filter(){
+      list.replaceChildren();
+      const query=input.value.toLowerCase().trim();
+      for(const [to,name] of targets){
+        if(!(name+' '+to).toLowerCase().includes(query))continue;
+        const item=row(to,name);
+        item.append(icon('chevron'));
+        item.addEventListener('click',()=>modal.close());
+        list.append(item);
+      }
+      if(!list.children.length)list.append(create('p','',local('Ingen sida hittades','No matching pages')));
+    }
+    input.oninput=filter;
+    modal.onkeydown=e=>{
+      if(e.isComposing)return;
+      if(e.key==='Enter' && e.target===input){
+        e.preventDefault();$('a',list)?.click();return;
+      }
+      if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+      const options=[input,...all('a',list)];
+      const current=options.indexOf(e.target);
+      if(current<0)return;
+      e.preventDefault();
+      options[(current+(e.key==='ArrowDown'?1:-1)+options.length)%options.length].focus();
+    };
+    modal.onclick=e=>{if(e.target===modal)modal.close()};
+    modal.onclose=()=>modal.remove();
+    modal.append(top,list);
+    document.body.append(modal);
+    filter();modal.showModal();input.focus();
+  }
+  document.addEventListener('keydown',e=>{
+    if(!nav || e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.shiftKey ||
+       !e.altKey || e.code!=='KeyJ' || e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+    quickJump();
+    if($('#fo-jump'))e.preventDefault();
+  });
   function sidebar() {
     const links = all('a[href]',header).filter(a => a.origin === location.origin && clean(a));
     labels = new Map(links.map(a => [a.pathname,clean(a)]));
     swedish = labels.get('/tournaments')?.toLowerCase() === 'turneringar';
     const key = JSON.stringify([[...labels],!!social,!!events]);
-    if (nav && navKey === key) return;
+    if (nav?.isConnected && navKey === key) return;
     navKey = key;
     nav?.remove();
     nav = own(create('aside'));
@@ -187,9 +249,11 @@
     add(lower,'/shop');
     list.append(lower);
     nav.append(list);
-    const credit = create('div','fo-credit');
-    credit.append(create('b','','HampusSE'),create('span','','FACEIT Overhaul'));
-    nav.append(credit);
+    const jump=create('button','fo-credit');
+    jump.type='button';jump.setAttribute('aria-keyshortcuts','Alt+J');
+    jump.append(icon('jump'),create('b','',local('Gå till','Jump to')),create('kbd','','Alt J'));
+    jump.onclick=quickJump;
+    nav.append(jump);
     document.body.append(nav);
     if (!drawerClose) {
       drawerClose = own(create('button'));
@@ -227,7 +291,9 @@
       img.alt = '';
       img.src = chrome.runtime.getURL('assets/'+asset+'.svg');
       art.append(img);
-      card.append(art, create('span','',labels.get(to) || to.slice(1)));
+      const caption=create('span','',labels.get(to) || to.slice(1));
+      caption.append(icon('chevron'));
+      card.append(art,caption);
       cards.append(card);
     }
     left.append(info,cards);
@@ -339,6 +405,7 @@
     const bar = $('.root-topbar');
     const nextRoute = detectPage();
     if (route !== location.pathname || main !== next || bar !== header) {
+      $('#fo-jump')?.remove();
       if (drawer) toggleDrawer('');
       clearHome();
       main = next;

@@ -6,9 +6,15 @@ const assert=require('node:assert/strict');
 
 function createWorker(profile){
   const calls=[];
-  let receive;
-  const chrome={runtime:{
-    id:'test',getURL:s=>'chrome-extension://test/'+s,
+  const cleared=[];
+  let receive,install;
+  const chrome={
+    storage:{
+      local:{remove:keys=>cleared.push(...keys)},
+      session:{remove:key=>cleared.push(key)}
+    },
+    runtime:{
+    onInstalled:{addListener:fn=>{install=fn}},id:'test',getURL:s=>'chrome-extension://test/'+s,
     onMessage:{addListener:fn=>{receive=fn}}
   }};
   const context=vm.createContext({
@@ -20,7 +26,7 @@ function createWorker(profile){
   });
   vm.runInContext(readFileSync(join(__dirname,'../extension/background.js'),'utf8'),context);
   const send=message=>new Promise(resolve=>receive(message,{id:'test',url:'https://esplay.com/'},resolve));
-  return {calls,send};
+  return {calls,send,install,cleared};
 }
 const id='76561197960265729';
 const faceit={type:'faceit',id};
@@ -39,7 +45,13 @@ test('repeated FACEIT requests share one cookie-free lookup',async()=>{
   assert.equal(worker.calls[0].params.credentials,'omit');
   assert.equal(worker.calls[0].params.referrerPolicy,'no-referrer');
 });
-test('content scripts cannot post on the community board',async()=>{
+test('upgrade clears only retired account keys and never contacts the service',async()=>{
+  const worker=createWorker();
+  await worker.install();
+  assert.deepEqual(worker.cleared.sort(),['community','member','pending','session','sessionExpiry','votes']);
+  assert.equal(worker.calls.length,0);
+});
+test('retired posting commands never reach the network',async()=>{
   const worker=createWorker();
   const response=await worker.send({type:'write',route:'/idea',body:{message:'example'}});
   assert.ok(response.error);
