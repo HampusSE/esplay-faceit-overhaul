@@ -17,3 +17,15 @@ test('reaction URL serves a GIF and rejects path changes',async()=>{
  assert.match(Buffer.from(await gif.arrayBuffer()).subarray(0,6).toString(),/^GIF8/);
  assert.equal((await get('/gif/999.gif')).status,404);
 });
+
+test('the public homepage links to the correct store item without scripts', async () => {
+  const response = await get('/');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('Content-Type'), /^text\/html/);
+  assert.doesNotMatch(response.headers.get('X-Robots-Tag') || '', /noindex/i);
+  const html = await response.text();
+  assert.match(html, /<title>[^<]*Esplay[^<]*Overtime/i);
+  assert.ok(html.includes('href="https://chromewebstore.google.com/detail/pphgkhnfckbojdlagldclglaokjhhmlg"'));
+  assert.ok(html.includes('rel="canonical" href="https://overtime-esplay.seeberghampus.workers.dev/"'));
+  assert.doesNotMatch(html, /noindex|<script/i);
+});

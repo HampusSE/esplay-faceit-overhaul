@@ -30,7 +30,7 @@ Yes. Choose **Layout → Original** to keep Esplay’s navigation. Switch to **F
 
 ## How the map stats work
 
-Each player contributes up to 30 unique scored matches. K/D and K/R use total kills divided by total deaths and rounds respectively. Esplay Elo changes need a complete set of changes. FACEIT Elo uses matched profiles only.
+Each player contributes up to 30 unique scored matches. K/D and K/R use total kills divided by total deaths and rounds respectively. Esplay Elo changes need a complete set of changes. FACEIT Elo uses matched profiles only. [See how the stats add up over ten matches](https://overtime-esplay.seeberghampus.workers.dev/).
 
 For each team, shared matches count once. Games where teammates faced each other are excluded. The largest difference only considers available maps where each side has at least four results covering at least half the lineup. Ties favour a larger minimum sample, then veto order. A pair needs at least three games together.
 
