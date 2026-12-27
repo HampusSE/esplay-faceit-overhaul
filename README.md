@@ -4,14 +4,14 @@
 
 Open a CS2 match on Esplay and compare both teams before the first ban. Keep the original scoreboard or turn on the FACEIT-inspired desktop sidebar.
 
-[Chrome Web Store](https://chromewebstore.google.com/detail/pphgkhnfckbojdlagldclglaokjhhmlg) · [På svenska](#svenska) · [Privacy](https://overtime-esplay.seeberghampus.workers.dev/privacy)
+[Chrome Web Store](https://chromewebstore.google.com/detail/pphgkhnfckbojdlagldclglaokjhhmlg) · [Download Overtime 1.1.0 (.zip)](https://github.com/HampusSE/esplay-faceit-overhaul/releases/download/v1.1.0/Overtime-1.1.0.zip) · [På svenska](#svenska) · [Privacy](PRIVACY.md)
 
-## Try 1.1.0 locally
+## Install in Chrome or Brave
 
-The screenshots show this checkout. The store may have an earlier version.
+Install from the Chrome Web Store for automatic updates. The store may show the previous version during review. To try 1.1.0 directly, download and extract the ZIP above.
 
 1. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave. Disable any other copy of Overtime.
-2. Enable **Developer mode**, choose **Load unpacked** and select the `extension` folder. No build step is needed.
+2. Enable **Developer mode**, choose **Load unpacked** and select the extracted folder containing `manifest.json`. Keep that folder in place. No build step is needed.
 3. Reload [Esplay](https://esplay.com/). Open Overtime from the browser toolbar to pick a layout or enter your Esplay name under **Stats** for previous encounters.
 
 | Desktop layout | Player form |
@@ -22,6 +22,8 @@ The screenshots show this checkout. The store may have an earlier version.
 | [![Map comparison with sample teams](store/03-veto.png)](store/03-veto.png) | [![Original scoreboard and layout switch](store/04-controls.png)](store/04-controls.png) |
 | Track bans and compare the number of results behind each percentage. Drag or resize the panel to keep the veto visible. | Keep Esplay's navigation while using the same stats. Optional FACEIT cards on Steam profiles are off by default. |
 
+For demo analysis, [Scout for Esplay](https://github.com/HampusSE/esplay-scout) works alongside either layout.
+
 ## Reading the numbers
 
 Each player contributes up to 30 unique scored matches. K/D and K/R use total kills divided by total deaths and rounds respectively. Esplay Elo changes need a complete set of changes. FACEIT Elo uses matched profiles only.
@@ -30,11 +32,11 @@ For each team, shared matches count once. Games where teammates faced each other
 
 ## Svenska
 
-Ladda tillägget från mappen `extension` med **Läs in opaketerat tillägg** i Chrome eller Brave. Ladda om Esplay. Välj utseende under **Layout** och ange ditt användarnamn under **Statistik** för att se tidigare möten. Du behöver inget separat konto.
+Installera via Chrome Web Store eller packa upp ZIP-filen och välj mappen med `manifest.json` via **Läs in opaketerat tillägg** i Chrome eller Brave. Ladda om Esplay. Välj utseende under **Layout** och ange ditt användarnamn under **Statistik** för att se tidigare möten. Du behöver inget separat konto.
 
 ## Development
 
-Use Node.js 24 and Python 3. Run the offline suite with `node --test tests/*.test.*`. The two browser checks use disposable Playwright Chromium profiles. With Playwright installed, run
+Load the source folder `extension/` directly for development. Use Node.js 24 and Python 3. Run the offline suite with `node --test tests/*.test.*`. The two browser checks use disposable Playwright Chromium profiles. With Playwright installed, run
 
 ```sh
 node tests/rooms.cjs
